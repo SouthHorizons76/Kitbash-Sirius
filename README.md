@@ -7,7 +7,7 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">中文</a></p>
 
-# Kitbash! Sirius for EFT version 1.3.0.1.48558
+# Kitbash! Sirius for EFT version 1.3.5.0.48914
 
 Kitbash! Sirius draws Escape from Tarkov weapon builds as 2D images, framed like the
 game's own item icons. Kitbash! Sirius is the public version of the rendering engine behind
@@ -36,7 +36,9 @@ terms are in [LICENSE](LICENSE). Logos for the credit are in [media-kit/](media-
 - Escape from Tarkov installed, on the live client (the baker reads its asset
   bundles). [data/tables-version.txt](data/tables-version.txt) names the client the
   shipped item tables were made for.
-- Unity **2022.3.62f3** on Windows, for the bake only
+- Unity **6000.5.7f1** (Unity 6) on Windows, for the bake only. The editor has to be
+  the game's own Unity version or newer to load its asset bundles; the client has been
+  on Unity 6 since 1.3.5. Opening `baker/` in it upgrades the project the first time.
 - Python 3.10+ with Pillow 11+ (`pip install -r requirements.txt`)
 
 Rendering needs only Python and Pillow. Unity and the game are needed only to bake.

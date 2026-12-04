@@ -2343,7 +2343,7 @@
  "5645bc214bdc2d363b8b4571": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet",
+  "name": "item_equipment_helmet_kiver_m",
   "prefab": "assets/content/items/equipment/helmet_kiverm/item_equipment_helmet_kiverm.bundle",
   "slots": [
    {
@@ -10920,7 +10920,7 @@
  "59e7711e86f7746cae05fbe1": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_k1c",
+  "name": "item_equipment_helmet_k1c",
   "prefab": "assets/content/items/equipment/helmet_k1c/item_equipment_helmet_k1c.bundle",
   "slots": [
    {
@@ -12025,7 +12025,7 @@
  "5a154d5cfcdbcb001a3b00da": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_ops_core_fast",
+  "name": "item_equipment_helmet_ops_core_fast",
   "prefab": "assets/content/items/equipment/helmet_opscore_fast/item_equipment_helmet_opscore_fast_black.bundle",
   "slots": [
    {
@@ -12075,7 +12075,7 @@
  "5a16b672fcdbcb001912fa83": {
   "faceShield": true,
   "isWeapon": false,
-  "name": "helmet_ops_core_fast_visor",
+  "name": "item_equipment_helmet_ops_core_fast_visor",
   "prefab": "assets/content/items/equipment/helmet_opscore_fast_visor/item_equipment_helmet_opscore_fast_visor.bundle",
   "slots": [],
   "togglable": true
@@ -12083,7 +12083,7 @@
  "5a16b7e1fcdbcb00165aa6c9": {
   "faceShield": true,
   "isWeapon": false,
-  "name": "helmet_ops_core_handgun_face_shield",
+  "name": "item_equipment_helmet_ops_core_handgun_face_shield",
   "prefab": "assets/content/items/equipment/helmet_opscore_handgun_face_shield/item_equipment_helmet_opscore_handgun_face_shield.bundle",
   "slots": [],
   "togglable": true
@@ -12122,19 +12122,19 @@
  },
  "5a16b9fffcdbcb0176308b34": {
   "isWeapon": false,
-  "name": "helmet_ops_core_rac_headset",
+  "name": "item_equipment_headset_helmet_rac_fast",
   "prefab": "assets/content/items/equipment/helmet_opscore_rac_headset/item_equipment_helmet_opscore_rac_headset.bundle",
   "slots": []
  },
  "5a16ba61fcdbcb098008728a": {
   "isWeapon": false,
-  "name": "helmet_ops_core_fast_gunsight_mandible",
+  "name": "item_equipment_helmet_ops_core_fast_gunsight_mandible",
   "prefab": "assets/content/items/equipment/helmet_opscore_fast_side_armor/item_equipment_helmet_opscore_fast_gunsight_mandible.bundle",
   "slots": []
  },
  "5a16badafcdbcb001865f72d": {
   "isWeapon": false,
-  "name": "helmet_ops_core_fast_side_armor",
+  "name": "item_equipment_helmet_ops_core_fast_side_armor",
   "prefab": "assets/content/items/equipment/helmet_opscore_fast_side_armor/item_equipment_helmet_opscore_fast_side_armor.bundle",
   "slots": [
    {
@@ -12149,7 +12149,7 @@
  "5a16bb52fcdbcb001a3b00dc": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_wilcox_skull_lock",
+  "name": "item_equipment_hat_wilcox_skull_lock",
   "prefab": "assets/content/items/equipment/customizable/skull_lock/helmet_wilcox_skull_lock.bundle",
   "slots": [
    {
@@ -14720,7 +14720,7 @@
  "5a7c4850e899ef00150be885": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_ratnik_6B47",
+  "name": "item_equipment_helmet_ratnik_6B47",
   "prefab": "assets/content/items/equipment/helmet_6b47/item_equipment_helmet_6b47.bundle",
   "slots": [
    {
@@ -15784,7 +15784,7 @@
  "5aa7cfc0e5b5b00015693143": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_6B47_cover",
+  "name": "item_equipment_helmet_ratnik_6b47_cover",
   "prefab": "assets/content/items/equipment/helmet_6b47covered/item_equipment_helmet_6b47covered.bundle",
   "slots": [
    {
@@ -15826,7 +15826,7 @@
  "5aa7e276e5b5b000171d0647": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_altyn",
+  "name": "item_equipment_helmet_altyn",
   "prefab": "assets/content/items/equipment/helmet_altyn/item_equipment_helmet_altyn.bundle",
   "slots": [
    {
@@ -15852,7 +15852,7 @@
  "5aa7e373e5b5b000137b76f0": {
   "faceShield": true,
   "isWeapon": false,
-  "name": "helmet_altyn_face_shield",
+  "name": "item_equipment_helmet_altyn_face_shield",
   "prefab": "assets/content/items/equipment/helmet_altyn_shield/item_equipment_helmet_altyn_shield.bundle",
   "slots": [],
   "togglable": true
@@ -15860,7 +15860,7 @@
  "5aa7e3abe5b5b000171d064d": {
   "faceShield": true,
   "isWeapon": false,
-  "name": "helmet_zsh_1-2m_v1_face_shield",
+  "name": "item_equipment_helmet_zsh_1-2m_v1_face_shield",
   "prefab": "assets/content/items/equipment/helmet_zsh_shield/item_equipment_helmet_zsh_shield.bundle",
   "slots": [],
   "togglable": true
@@ -15868,7 +15868,7 @@
  "5aa7e454e5b5b0214e506fa2": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_zsh_1-2m_v1",
+  "name": "item_equipment_helmet_zsh_1_2m_olive",
   "prefab": "assets/content/items/equipment/helmet_zsh_1var/item_equipment_helmet_zsh_1var.bundle",
   "slots": [
    {
@@ -15883,7 +15883,7 @@
  "5aa7e4a4e5b5b000137b76f2": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_zsh_1-2m_v2",
+  "name": "item_equipment_helmet_zsh_1_2m_black",
   "prefab": "assets/content/items/equipment/helmet_zsh_2var/item_equipment_helmet_zsh_2var.bundle",
   "slots": [
    {
@@ -18366,7 +18366,7 @@
  "5ac8d6885acfc400180ae7b0": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_ops_core_fast_tan",
+  "name": "item_equipment_helmet_ops_core_fast_tan",
   "prefab": "assets/content/items/equipment/helmet_opscore_fast/item_equipment_helmet_opscore_fast_tan.bundle",
   "slots": [
    {
@@ -21016,7 +21016,7 @@
  "5b4329f05acfc47a86086aa1": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac",
+  "name": "item_equipment_helmet_devtac_respirator",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_gen2.bundle",
   "slots": [
    {
@@ -26389,7 +26389,7 @@
  "5c066ef40db834001966a595": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_armasight_nvg_googles_mask",
+  "name": "item_equipment_hat_armasight_nvg_googles_mask",
   "prefab": "assets/content/items/equipment/helmet_armasight_nvg_googles_mask/helmet_armasight_nvg_googles_mask.bundle",
   "slots": [
    {
@@ -37186,7 +37186,7 @@
  "5d5e7d28a4b936645d161203": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_mich2001_od",
+  "name": "item_equipment_helmet_mich2001_od",
   "prefab": "assets/content/items/equipment/helmet_mich2001/item_equipment_helmet_mich2001_od.bundle",
   "slots": [
    {
@@ -37219,7 +37219,7 @@
  "5d5e9c74a4b9364855191c40": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_mich2002_od",
+  "name": "item_equipment_helmet_mich2002_od",
   "prefab": "assets/content/items/equipment/helmet_mich2002/item_equipment_helmet_mich2002_od.bundle",
   "slots": [
    {
@@ -38801,7 +38801,7 @@
  "5df8a58286f77412631087ed": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "helmet_crew",
+  "name": "item_equipment_helmet_tank_tsh_4m_l",
   "prefab": "assets/content/items/equipment/helmet_tsh_4m2/item_equipment_helmet_tsh_4m2.bundle",
   "slots": [
    {
@@ -39903,7 +39903,7 @@
  },
  "5e00cfa786f77469dc6e5685": {
   "isWeapon": false,
-  "name": "helmet_team_wendy_exfil_ear_covers",
+  "name": "item_equipment_helmet_team_wendy_exfil_ear_covers",
   "prefab": "assets/content/items/equipment/helmet_team_wendy_exfil_ear_covers/helmet_team_wendy_exfil_ear_covers_black.bundle",
   "slots": []
  },
@@ -39978,7 +39978,7 @@
  },
  "5e01f31d86f77465cf261343": {
   "isWeapon": false,
-  "name": "helmet_team_wendy_exfil_ear_covers_coyote",
+  "name": "item_equipment_helmet_team_wendy_exfil_ear_covers_coyote",
   "prefab": "assets/content/items/equipment/helmet_team_wendy_exfil_ear_covers/helmet_team_wendy_exfil_ear_covers_coyote.bundle",
   "slots": []
  },
@@ -66605,20 +66605,20 @@
  },
  "66b5f69ea7f72d197e70bcdb": {
   "isWeapon": false,
-  "name": "helmet_team_wendy_comtac_v_headset",
+  "name": "item_equipment_headset_helmet_team_wendy_comtac_v_headset",
   "prefab": "assets/content/items/equipment/headset_comtac_exfil/item_equipment_headset_comtac5_exfil.bundle",
   "slots": []
  },
  "66b5f6a28ca68c6461709ed8": {
   "isWeapon": false,
-  "name": "helmet_team_wendy_comtac_vi_headset",
+  "name": "item_equipment_headset_helmet_team_wendy_comtac_vi_headset",
   "prefab": "assets/content/items/equipment/headset_comtac_exfil/item_equipment_headset_comtac6_exfil.bundle",
   "slots": []
  },
  "66bdc28a0b603c26902b2011": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_old",
+  "name": "item_equipment_helmet_devtac_old",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac.bundle",
   "slots": [
    {
@@ -69583,7 +69583,7 @@
  "6745895717824b1ec20570a6": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_helmet_6b47covered_winter",
+  "name": "item_equipment_helmet_ratnik_6b47_cover_winter",
   "prefab": "assets/content/items/equipment/helmet_6b47covered/item_equipment_helmet_6b47covered_winter.bundle",
   "slots": [
    {
@@ -70328,7 +70328,7 @@
  "675956062f6ddfe8ff0e2806": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "Item_equipment_helmet_flux_multicam",
+  "name": "item_equipment_helmet_flux_multicam",
   "prefab": "assets/content/items/equipment/helmet_flux/item_equipment_helmet_flux_multicam.bundle",
   "slots": [
    {
@@ -70353,7 +70353,7 @@
  "6759655674aa5e0825040d62": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "Item_equipment_helmet_flux",
+  "name": "item_equipment_helmet_flux",
   "prefab": "assets/content/items/equipment/helmet_flux/item_equipment_helmet_flux.bundle",
   "slots": [
    {
@@ -70378,7 +70378,7 @@
  "67597ceea35600b4c10cea86": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "Item_equipment_helmet_strike_ballistic_coyote",
+  "name": "item_equipment_helmet_strike_ballistic_coyote",
   "prefab": "assets/content/items/equipment/helmet_strike_ballistic/item_equipment_helmet_strike_ballistic_coyote.bundle",
   "slots": [
    {
@@ -70396,7 +70396,7 @@
  "67597d241d5a44f2f605df06": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "Item_equipment_helmet_strike_ballistic_coyote_camouflage",
+  "name": "item_equipment_helmet_strike_ballistic_coyote_camouflage",
   "prefab": "assets/content/items/equipment/helmet_strike_ballistic/item_equipment_helmet_strike_ballistic_coyote_camouflage.bundle",
   "slots": [
    {
@@ -77976,7 +77976,7 @@
  "68a9a85c3e1ee5a70504c12e": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_gen2_venom_bp2",
+  "name": "item_equipment_helmet_devtac_gen2_venom_bp2",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_gen2_venom_bp2.bundle",
   "slots": [
    {
@@ -78016,7 +78016,7 @@
  "68a9a92b838d65bcb3050176": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_gen2_green_bp2",
+  "name": "item_equipment_helmet_devtac_gen2_green_bp2",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_gen2_green_bp2.bundle",
   "slots": [
    {
@@ -82858,13 +82858,13 @@
  },
  "69c264c00f660b3f0d058fcf": {
   "isWeapon": false,
-  "name": "item_equipment_headset_comtac_6_black_bp03_exfil",
+  "name": "item_equipment_headset_helmet_comtac_6_black_bp03_exfil",
   "prefab": "assets/content/items/barter/item_equipment_headset_comtac_6_black_bp03/item_equipment_headset_comtac_6_black_bp03_exfil.bundle",
   "slots": []
  },
  "69c26593ea474c30ad069f8f": {
   "isWeapon": false,
-  "name": "item_equipment_headset_comtac_6_green_bp03_exfil",
+  "name": "item_equipment_headset_helmet_comtac_6_green_bp03_exfil",
   "prefab": "assets/content/items/barter/item_equipment_headset_comtac_6_black_bp03/item_equipment_headset_comtac_6_green_bp03_exfil.bundle",
   "slots": []
  },
@@ -86900,7 +86900,7 @@
  "6a670ae11ab6ac490a0b9a99": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_respirator_lab_security_bp_04",
+  "name": "item_equipment_helmet_devtac_respirator_lab_security_bp_04",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_respirator_lab_security_bp_04.bundle",
   "slots": [
    {
@@ -88429,7 +88429,7 @@
  "6a84620eb9a884488e00094c": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_cryptek",
+  "name": "item_equipment_helmet_devtac_cryptek",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_cryptek.bundle",
   "slots": [
    {
@@ -88473,7 +88473,7 @@
  "6a846223460e01329005b720": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_duryaviy",
+  "name": "item_equipment_helmet_devtac_duryaviy",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_duryaviy.bundle",
   "slots": [
    {
@@ -88517,7 +88517,7 @@
  "6a8462325494d3719f000824": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_olive",
+  "name": "item_equipment_helmet_devtac_olive",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_olive.bundle",
   "slots": [
    {
@@ -88561,7 +88561,7 @@
  "6a84624507f6c3032e00c65d": {
   "isHeadwear": true,
   "isWeapon": false,
-  "name": "item_equipment_facecover_devtac_olive_drab",
+  "name": "item_equipment_helmet_devtac_olive_drab",
   "prefab": "assets/content/items/equipment/facecover_devtac/item_equipment_facecover_devtac_olive_drab.bundle",
   "slots": [
    {

@@ -7,7 +7,7 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">中文</a></p>
 
-# Kitbash! Sirius 适配 EFT 版本 1.3.0.1.48558
+# Kitbash! Sirius 适配 EFT 版本 1.3.5.0.48914
 
 Kitbash! Sirius 将逃离塔科夫的武器配置绘制为 2D 图像，构图与游戏自身的物品图标一致。Kitbash! Sirius 是 [EFTForge](https://github.com/SouthHorizons76/EFTForge) 配置预览背后渲染引擎的公开版本（EFTForge 本身使用的是 Kitbash! Arcadia）。
 
@@ -22,7 +22,7 @@ Kitbash! Sirius 将逃离塔科夫的武器配置绘制为 2D 图像，构图与
 ## 环境要求
 
 - 已安装逃离塔科夫正式服客户端（烘焙器会读取其资源包）。[data/tables-version.txt](data/tables-version.txt) 注明了随仓库提供的物品表对应的客户端版本。
-- Windows 上的 Unity **2022.3.62f3**，仅烘焙时需要
+- Windows 上的 Unity **6000.5.7f1**（Unity 6），仅烘焙时需要。编辑器版本必须与游戏所用的 Unity 版本相同或更新，才能加载游戏的资源包；客户端自 1.3.5 起使用 Unity 6。首次用它打开 `baker/` 时会升级该项目。
 - Python 3.10+ 与 Pillow 11+（`pip install -r requirements.txt`）
 
 渲染只需要 Python 和 Pillow。Unity 和游戏仅在烘焙时需要。

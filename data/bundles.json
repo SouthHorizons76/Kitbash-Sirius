@@ -2476,6 +2476,7 @@
   ],
   "assets/content/items/mods/barrels/barrel_ar10_558mm_textures.bundle": [],
   "assets/content/items/mods/barrels/barrel_ar10_kac_406mm_762x51.bundle": [
+   "assets/commonassets/physics/physicsmaterials.bundle",
    "assets/systems/effects/smoke.bundle",
    "cubemaps",
    "shaders"
@@ -11742,8 +11743,6 @@
   "assets/content/items/mods/scopes/scope_all_flir_rs32_225_9x_35_60hz.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
    "assets/content/textures/holemanager/round_spec_mask.bundle",
-   "assets/systems/effects/nightvision.bundle",
-   "assets/systems/effects/nightvision/mask_nv_textures",
    "cubemaps",
    "shaders"
   ],
@@ -11814,8 +11813,6 @@
   ],
   "assets/content/items/mods/scopes/scope_all_sig_sauer_echo1_thermal_reflex_sight_1_2x_30hz.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
-   "assets/systems/effects/nightvision.bundle",
-   "assets/systems/effects/nightvision/mask_nv_textures",
    "cubemaps",
    "shaders"
   ],
@@ -11837,8 +11834,6 @@
   ],
   "assets/content/items/mods/scopes/scope_all_torrey_pines_logic_t12_w_30hz.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
-   "assets/systems/effects/nightvision.bundle",
-   "assets/systems/effects/nightvision/mask_nv_textures",
    "cubemaps",
    "shaders"
   ],
@@ -11960,8 +11955,6 @@
   ],
   "assets/content/items/mods/scopes/scope_base_armasight_zeus_pro_640_2_16x50_30hz.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
-   "assets/systems/effects/nightvision.bundle",
-   "assets/systems/effects/nightvision/mask_nv_textures",
    "assets/systems/effects/opticsight/opticsightsmasks.bundle",
    "cubemaps",
    "shaders"
@@ -11978,8 +11971,6 @@
   "assets/content/items/mods/scopes/scope_base_burris_fast_fire_3_textures.bundle": [],
   "assets/content/items/mods/scopes/scope_base_ciklon_shakhin_37x.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
-   "assets/systems/effects/nightvision.bundle",
-   "assets/systems/effects/nightvision/mask_nv_textures",
    "assets/systems/effects/opticsight/opticsightsmasks.bundle",
    "cubemaps",
    "shaders"
@@ -12112,8 +12103,6 @@
   "assets/content/items/mods/scopes/scope_base_trijicon_reap-ir.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
    "assets/content/textures/holemanager/round_spec_mask.bundle",
-   "assets/systems/effects/nightvision.bundle",
-   "assets/systems/effects/nightvision/mask_nv_textures",
    "cubemaps",
    "shaders"
   ],
@@ -13668,26 +13657,16 @@
   ],
   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
    "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
-   "assets/content/weapons/akm/textures/client_assets.bundle",
    "cubemaps",
    "shaders"
   ],
   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle": [],
   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
    "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
-   "assets/content/weapons/akm/textures/client_assets.bundle",
    "cubemaps",
    "shaders"
   ],
@@ -14706,7 +14685,6 @@
   "assets/content/items/mods/stocks/stock_sa58_ds_arms_para_folding_buffer_tube_adapter.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
    "assets/content/weapons/sa58/client_assets.bundle",
-   "assets/content/weapons/sa58/textures/client_assets.bundle",
    "cubemaps",
    "shaders"
   ],
@@ -14829,7 +14807,6 @@
   "assets/content/items/mods/stocks/stock_toz-106_toz_short_std_wood.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
    "assets/content/weapons/toz106/client_assets.bundle",
-   "assets/content/weapons/toz106/textures/client_assets.bundle",
    "cubemaps",
    "shaders"
   ],
@@ -15245,8 +15222,6 @@
   "assets/content/items/mods/tactical/tactical_mp155_kalashnikov_ultima_camera_thermal.bundle": [
    "assets/commonassets/physics/physicsmaterials.bundle",
    "assets/content/items/mods/tactical/tactical_mp155_kalashnikov_ultima_camera.bundle",
-   "assets/systems/effects/nightvision.bundle",
-   "assets/systems/effects/nightvision/mask_nv_textures",
    "cubemaps",
    "shaders"
   ],
@@ -15667,7 +15642,6 @@
    "assets/content/weapons/animations/simple_animations.bundle",
    "assets/content/weapons/animations/spirit_animations.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -15693,7 +15667,6 @@
    "assets/content/weapons/animations/simple_animations.bundle",
    "assets/content/weapons/animations/spirit_animations.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -15832,10 +15805,6 @@
    "shaders"
   ],
   "assets/content/weapons/ak74m/client_assets.bundle": [
-   "assets/content/items/mods/handguards/handguard_pp-19-01_izhmash_vityaz_std_plastic_textures.bundle",
-   "assets/content/weapons/ak74m/textures/client_assets.bundle",
-   "assets/content/weapons/pp-19-01/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/ak74m/textures/client_assets.bundle": [],
@@ -15864,13 +15833,6 @@
    "shaders"
   ],
   "assets/content/weapons/akm/client_assets.bundle": [
-   "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
-   "assets/content/weapons/akm/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/akm/textures/client_assets.bundle": [],
@@ -15885,10 +15847,7 @@
    "assets/content/audio/weapons/akm/vpo209.bundle",
    "assets/content/audio/weapons/generic",
    "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
    "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/additional_hands/client_assets.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
    "assets/content/weapons/akm/textures/client_assets.bundle",
@@ -15914,10 +15873,7 @@
    "assets/content/audio/weapons/akm/vpo209.bundle",
    "assets/content/audio/weapons/generic",
    "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
    "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/additional_hands/client_assets.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
    "assets/content/weapons/akm/textures/client_assets.bundle",
@@ -15943,10 +15899,7 @@
    "assets/content/audio/weapons/akm/vpo209.bundle",
    "assets/content/audio/weapons/generic",
    "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
    "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/additional_hands/client_assets.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
    "assets/content/weapons/akm/textures/client_assets.bundle",
@@ -15972,10 +15925,7 @@
    "assets/content/audio/weapons/akm/vpo209.bundle",
    "assets/content/audio/weapons/generic",
    "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
    "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/additional_hands/client_assets.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
    "assets/content/weapons/akm/textures/client_assets.bundle",
@@ -15998,11 +15948,7 @@
    "assets/content/audio/weapons/akm/instrumental.bundle",
    "assets/content/audio/weapons/akm/vpo209.bundle",
    "assets/content/audio/weapons/generic",
-   "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
-   "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
    "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/additional_hands/client_assets.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
    "assets/content/weapons/akm/textures/client_assets.bundle",
@@ -16026,11 +15972,8 @@
    "assets/content/audio/weapons/akm/instrumental.bundle",
    "assets/content/audio/weapons/akm/vpo209.bundle",
    "assets/content/audio/weapons/generic",
-   "assets/content/items/mods/handguards/handguard_ak_izhmash_akm_std_wood_textures.bundle",
    "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_136_lod0_textures.bundle",
    "assets/content/items/mods/handguards/handguard_ak_molot_vepr_km_vpo_209_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akms_std_textures.bundle",
-   "assets/content/items/mods/stocks/stock_akms_izhmash_akmsn_std_textures.bundle",
    "assets/content/weapons/additional_hands/client_assets.bundle",
    "assets/content/weapons/akm/client_assets.bundle",
    "assets/content/weapons/akm/textures/client_assets.bundle",
@@ -16223,8 +16166,6 @@
   "assets/content/weapons/animations/simple_animations.bundle": [],
   "assets/content/weapons/animations/spirit_animations.bundle": [],
   "assets/content/weapons/aps/client_assets.bundle": [
-   "assets/content/weapons/aps/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/aps/textures/client_assets.bundle": [],
@@ -17107,8 +17048,6 @@
    "shaders"
   ],
   "assets/content/weapons/m1a/client_assets.bundle": [
-   "assets/content/weapons/m1a/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/m1a/textures/client_assets.bundle": [],
@@ -17237,7 +17176,6 @@
    "assets/content/weapons/m590/client_assets.bundle",
    "assets/content/weapons/m590/textures/client_assets.bundle",
    "assets/content/weapons/m870/client_assets.bundle",
-   "assets/content/weapons/m870/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -17271,7 +17209,6 @@
    "assets/content/weapons/rpd/textures/client_assets.bundle",
    "assets/content/weapons/rpd/weapon_zid_rpd_762x39_container.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -17299,7 +17236,6 @@
    "assets/content/weapons/rpd/textures/client_assets.bundle",
    "assets/content/weapons/rpd/weapon_zid_rpd_762x39_container.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -17326,7 +17262,6 @@
    "assets/content/weapons/rpd/textures/client_assets.bundle",
    "assets/content/weapons/rpd/weapon_zid_rpd_762x39_container.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -17366,8 +17301,6 @@
    "shaders"
   ],
   "assets/content/weapons/m870/client_assets.bundle": [
-   "assets/content/weapons/m870/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/m870/textures/client_assets.bundle": [],
@@ -17586,8 +17519,6 @@
    "shaders"
   ],
   "assets/content/weapons/mosin/client_assets.bundle": [
-   "assets/content/weapons/mosin/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/mosin/textures/client_assets.bundle": [],
@@ -17696,8 +17627,6 @@
    "shaders"
   ],
   "assets/content/weapons/mp443/client_assets.bundle": [
-   "assets/content/weapons/mp443/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/mp443/textures/client_assets.bundle": [],
@@ -17886,9 +17815,6 @@
    "shaders"
   ],
   "assets/content/weapons/mr133/client_assets.bundle": [
-   "assets/content/items/mods/magazines/mag_mr133_izhmeh_12g_6_.textures.bundle",
-   "assets/content/weapons/mr133/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/mr133/textures/client_assets.bundle": [],
@@ -17916,8 +17842,6 @@
    "shaders"
   ],
   "assets/content/weapons/mr153/client_assets.bundle": [
-   "assets/content/weapons/mr153/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/mr153/textures/client_assets.bundle": [],
@@ -18060,8 +17984,6 @@
    "shaders"
   ],
   "assets/content/weapons/p226r/client_assets.bundle": [
-   "assets/content/weapons/p226r/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/p226r/textures/client_assets.bundle": [],
@@ -18204,7 +18126,6 @@
    "assets/content/weapons/pkm/client_assets.bundle",
    "assets/content/weapons/pkm/textures/client_assets.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -18224,7 +18145,6 @@
    "assets/content/weapons/pkm/textures/client_assets.bundle",
    "assets/content/weapons/pkm/weapon_zid_pkm_762x54r_container.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -18376,8 +18296,6 @@
    "shaders"
   ],
   "assets/content/weapons/pp-91/client_assets.bundle": [
-   "assets/content/weapons/pp-91/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/pp-91/textures/client_assets.bundle": [],
@@ -18621,7 +18539,6 @@
    "assets/content/weapons/rpd/client_assets.bundle",
    "assets/content/weapons/rpd/textures/client_assets.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -18646,7 +18563,6 @@
    "assets/content/weapons/rpd/textures/client_assets.bundle",
    "assets/content/weapons/rpd/weapon_zid_rpd_762x39_container.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
    "assets/content/weapons/wip/kibas tuning prefabs/muzzlejets_templates/default_assets.bundle",
    "assets/systems/effects/heathaze/defaultheathaze.bundle",
@@ -18677,8 +18593,6 @@
    "shaders"
   ],
   "assets/content/weapons/rpk16/client_assets.bundle": [
-   "assets/content/weapons/rpk16/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/rpk16/textures/client_assets.bundle": [],
@@ -18689,13 +18603,10 @@
    "assets/content/audio/weapons/ak74.bundle",
    "assets/content/audio/weapons/generic",
    "assets/content/audio/weapons/saiga12.bundle",
-   "assets/content/items/mods/handguards/handguard_pp-19-01_izhmash_vityaz_std_plastic_textures.bundle",
    "assets/content/weapons/additional_hands/client_assets.bundle",
    "assets/content/weapons/ak74m/client_assets.bundle",
-   "assets/content/weapons/ak74m/textures/client_assets.bundle",
    "assets/content/weapons/animations/simple_animations.bundle",
    "assets/content/weapons/animations/spirit_animations.bundle",
-   "assets/content/weapons/pp-19-01/textures/client_assets.bundle",
    "assets/content/weapons/rpk16/client_assets.bundle",
    "assets/content/weapons/rpk16/textures/client_assets.bundle",
    "assets/content/weapons/weapon_root_anim_fix.bundle",
@@ -18707,8 +18618,6 @@
    "shaders"
   ],
   "assets/content/weapons/rsass/client_assets.bundle": [
-   "assets/content/weapons/rsass/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/rsass/textures/client_assets.bundle": [],
@@ -18904,8 +18813,6 @@
    "shaders"
   ],
   "assets/content/weapons/sa58/client_assets.bundle": [
-   "assets/content/weapons/sa58/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/sa58/textures/client_assets.bundle": [],
@@ -19230,8 +19137,6 @@
    "shaders"
   ],
   "assets/content/weapons/sr1mp/client_assets.bundle": [
-   "assets/content/weapons/sr1mp/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/sr1mp/textures/client_assets.bundle": [],
@@ -19500,8 +19405,6 @@
    "shaders"
   ],
   "assets/content/weapons/toz106/client_assets.bundle": [
-   "assets/content/weapons/toz106/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/toz106/textures/client_assets.bundle": [],
@@ -19528,8 +19431,6 @@
    "shaders"
   ],
   "assets/content/weapons/tt/client_assets.bundle": [
-   "assets/content/weapons/tt/textures/client_assets.bundle",
-   "cubemaps",
    "shaders"
   ],
   "assets/content/weapons/tt/textures/client_assets.bundle": [],
@@ -20077,8 +19978,6 @@
   "assets/systems/effects/muzzleflash/muzzleflash.bundle": [
    "shaders"
   ],
-  "assets/systems/effects/nightvision.bundle": [],
-  "assets/systems/effects/nightvision/mask_nv_textures": [],
   "assets/systems/effects/opticsight/opticsightsmasks.bundle": [
    "shaders"
   ],
