@@ -7,7 +7,7 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">中文</a></p>
 
-# Kitbash! Sirius for EFT version 1.3.5.0.48914
+# Kitbash! Sirius for EFT version 1.3.5.1.48982
 
 Kitbash! Sirius draws Escape from Tarkov weapon builds as 2D images, framed like the
 game's own item icons. Kitbash! Sirius is the public version of the rendering engine behind

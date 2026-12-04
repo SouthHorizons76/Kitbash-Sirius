@@ -7,7 +7,7 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_ZH.md">中文</a></p>
 
-# Kitbash! Sirius 适配 EFT 版本 1.3.5.0.48914
+# Kitbash! Sirius 适配 EFT 版本 1.3.5.1.48982
 
 Kitbash! Sirius 将逃离塔科夫的武器配置绘制为 2D 图像，构图与游戏自身的物品图标一致。Kitbash! Sirius 是 [EFTForge](https://github.com/SouthHorizons76/EFTForge) 配置预览背后渲染引擎的公开版本（EFTForge 本身使用的是 Kitbash! Arcadia）。
 
