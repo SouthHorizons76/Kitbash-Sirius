@@ -163,8 +163,45 @@ image.save("headshot.webp")
 `parentId`, optional `upd`). Worn items are the ones in the `ArmorVest`,
 `TacticalVest`, `Backpack`, `Headwear`, `Earpiece`, `Eyewear`, `FaceCover` and
 `ArmBand` slots, and their attachments are their children. Anything else is ignored.
-Face shields and NVGs follow `Togglable.On` as on helmet icons. Carried weapons aren't
-drawn yet, and the headshot always uses the armed pose. A composite takes about 0.2 s.
+Face shields and NVGs follow `Togglable.On` as on helmet icons. The full body holds the
+profile's gun in its right hand (the primary, else the secondary, else the pistol) once
+the gun bakes below are done; without them its hands are empty. The headshot always uses
+the armed pose and never shows a gun. A composite takes about 0.2 s, about 0.1 s more
+with a gun.
+
+### The gun in hand
+
+The full body holds a gun in one of six poses, one per gun type (pistol, SMG, rifle,
+shotgun, machine gun, marksman), laid out in `data/poses.json` with each pose's
+reference gun in `data/pose-references.json`. It needs the weapon bake's inspection
+(`Inspect All`, see First bake) and the full body bake above. Then:
+
+```
+Unity: Kitbash! / Measure Hand Grips          # data/hand-grips.json: each pose's palm, each gun's grip
+python scripts/orientations.py --hands       # the angle of every part each held gun can carry
+Unity: Kitbash! / Bake Hand Sprites (all)     # sprites/hands, data/sprites-hands.manifest.json
+python scripts/pack_sprites.py --hands
+Unity: Kitbash! / Bake Character Poses        # the full body once per pose, arms posed
+python -m kitbash.character pack all
+```
+
+The hand sprites are about 35,600 (178 MB packed) and each pose's body about 730
+(115 MB). `Kitbash! / Pose Editor` moves a pose's gun and elbow in the scene and saves
+it to `data/poses.json`; `Kitbash! / Pose Test Renders` renders each pose with its
+reference gun into `data/render/poses/`. Rerun the steps from Measure Hand Grips after
+changing a pose. How a gun is held and drawn is in [spec/character.md](spec/character.md).
+
+### First person hands
+
+```
+Unity: Kitbash! / Bake Hands (all)            # sprites/fp-hands, data/hands.manifest.json
+python -m kitbash.character pack hands
+```
+
+Each top's hands as the game shows them in first person, backs and palms, as finished
+1920 px pictures (they aren't composited). Tops with no hands model of their own are
+drawn from the top's model, which needs the full body bake. `Kitbash! / Bake Hands
+Preview` bakes two tops into `data/render/hands/` to check your setup first.
 
 ## Updating for a game patch
 

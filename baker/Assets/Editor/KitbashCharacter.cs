@@ -175,7 +175,7 @@ public static class KitbashCharacter
                 AdjustHolster(character, log);
 
                 EditorUtility.DisplayProgressBar("Kitbash! character", "equipment", 0.5f);
-                var worn = Equip(loader, character, skeleton, items, slots, equipment, spawned, log);
+                var worn = Equip(loader, character, skeleton, items, slots, equipment, spawned, log, pick["body"]);
                 bool integrated = (bool?)custom[pick["body"]]?["_props"]?["IntegratedArmorVest"] == true;
                 Variants(character, items, worn, integrated, log);
 
@@ -276,7 +276,7 @@ public static class KitbashCharacter
     }
 
     /// Binds every LoddedSkin in a suit to the skeleton. Returns a one-line report.
-    static string Dress(GameObject suit, Skeleton skeleton, List<string> log)
+    internal static string Dress(GameObject suit, Skeleton skeleton, List<string> log)
     {
         var tally = new int[3];
         foreach (var lodded in suit.GetComponentsInChildren<LoddedSkin>(true))
@@ -340,9 +340,11 @@ public static class KitbashCharacter
     }
 
     /// Puts on every worn item (an equipment slot, no parent) with its parts. Returns
-    /// the worn items by equipment slot.
-    static Dictionary<string, (string tpl, GameObject go)> Equip(BundleLoader loader, GameObject character,
-        Skeleton skeleton, JObject items, JObject slots, JArray equipment, List<GameObject> spawned, List<string> log)
+    /// the worn items by equipment slot. bodyId, the worn body suit, picks an armband's
+    /// mesh (each armband has one made for each top's sleeve).
+    internal static Dictionary<string, (string tpl, GameObject go)> Equip(BundleLoader loader, GameObject character,
+        Skeleton skeleton, JObject items, JObject slots, JArray equipment, List<GameObject> spawned, List<string> log,
+        string bodyId = null)
     {
         var worn = new Dictionary<string, (string, GameObject)>();
         var bones = character.GetComponentInChildren<PlayerBones>(true);
@@ -382,6 +384,21 @@ public static class KitbashCharacter
                 var tally = new int[3];
                 foreach (var d in dressItem.DressPrefab.GetComponentsInChildren<SkinDress>(true))
                     BindLods(name, d._lods, skeleton, tally, log);
+                // An armband (ArmBandView): each skin takes the mesh made for the worn body
+                // suit, else the first suit's, as ArmBandView.SetBodyHandler does.
+                foreach (var ab in dressItem.DressPrefab.GetComponentsInChildren<ArmBandView>(true))
+                {
+                    var pairs = ab._customizationIdPair ?? new ArmBandView.MeshCustomizationIdPair[0];
+                    var pair = pairs.FirstOrDefault(p => p.CustomizationId == bodyId) ?? pairs.FirstOrDefault();
+                    if (pair != null && pair.CustomizationId != bodyId) log.Add($"  {name}: no mesh for body {bodyId}, using {pair.CustomizationId}'s");
+                    var main = ab._main ?? new Skin[0];
+                    for (int i = 0; i < main.Length; i++)
+                    {
+                        var mesh = pair?.Meshes != null && i < pair.Meshes.Length ? pair.Meshes[i] : null;
+                        if (mesh != null && main[i]?._skinnedMeshRenderer != null) main[i]._skinnedMeshRenderer.sharedMesh = mesh;
+                        BindLods(name, new AbstractSkin[] { main[i] }, skeleton, tally, log);
+                    }
+                }
                 log.Add($"{slot} {name}: skinned, {tally[0]} skins, {tally[1]} bones bound, {tally[2]} missing");
             }
             else
@@ -397,6 +414,24 @@ public static class KitbashCharacter
             worn[slot] = (tpl, go);
         }
         return worn;
+    }
+
+    /// A gun held in the right hand alone: turned and moved so its right hand grip
+    /// marker (weapon_R_IK_marker) lies on the palm, as the palm sits on it when the
+    /// gun is held. The gun poses (KitbashPoses) hold guns this way.
+    internal static string InHand(GameObject w, Transform palm)
+    {
+        var marker = BundleLoader.FindBone(w.transform, "weapon_R_IK_marker");
+        if (marker == null) return "no weapon_R_IK_marker";
+        var t = w.transform;
+        t.SetParent(palm, false);
+        t.localPosition = Vector3.zero;
+        t.localRotation = Quaternion.identity;
+        // The marker's turn within the gun, then the gun turned so the marker matches the palm.
+        var rel = Quaternion.Inverse(t.rotation) * marker.rotation;
+        t.rotation = palm.rotation * Quaternion.Inverse(rel);
+        t.position += palm.position - marker.position;
+        return $"in the right hand, {w.GetComponentsInChildren<Renderer>().Length} renderers";
     }
 
     /// The bone a carried weapon hangs from. A long weapon takes the
@@ -441,7 +476,7 @@ public static class KitbashCharacter
     /// An item as it is worn: its prefab, and each part's on the bone named
     /// by its slot, at its ModPlacer pose or the default attach rotation. Face shield
     /// and NVG hinges are set as the compositor sets them (HingeOn).
-    static GameObject SpawnTree(BundleLoader loader, JObject items, JObject slots, JArray equipment, string id,
+    internal static GameObject SpawnTree(BundleLoader loader, JObject items, JObject slots, JArray equipment, string id,
                                 List<string> log)
     {
         var it = equipment.First(x => (string)x["_id"] == id);
@@ -523,7 +558,7 @@ public static class KitbashCharacter
 
     /// What the whole outfit decides (TorsoSkin, VestSkin, BackpackSkin, HeadSkin,
     /// CustomItem(Skin) with the clipping rules, HoodedDress).
-    static void Variants(GameObject character, JObject items, Dictionary<string, (string tpl, GameObject go)> worn,
+    internal static void Variants(GameObject character, JObject items, Dictionary<string, (string tpl, GameObject go)> worn,
                          bool integrated, List<string> log)
     {
         JToken Props(string slot) => worn.TryGetValue(slot, out var w) ? items[w.tpl]?["_props"] : null;
@@ -611,7 +646,7 @@ public static class KitbashCharacter
 
     /// Renders the frame centred on (x, y) with half-height half, over black and over
     /// white, and returns straight-alpha pixels at half the size (bottom-up rows).
-    static Texture2D Shoot(KitbashRig rig, Vector2 centre, float half, int w, int h)
+    internal static Texture2D Shoot(KitbashRig rig, Vector2 centre, float half, int w, int h)
     {
         var cam = rig.Cam;
         cam.transform.position = new Vector3(centre.x, centre.y, -CamDistance);
@@ -657,7 +692,7 @@ public static class KitbashCharacter
     }
 
     /// The image cropped to what has alpha, with pad pixels kept around it.
-    static Texture2D CropToAlpha(Texture2D t, int pad)
+    internal static Texture2D CropToAlpha(Texture2D t, int pad)
     {
         int w = t.width, h = t.height;
         var px = t.GetPixels32();
@@ -707,7 +742,7 @@ public static class KitbashCharacter
         File.WriteAllBytes(path + ".depth", bytes);
     }
 
-    static void Save(Texture2D t, string path)
+    internal static void Save(Texture2D t, string path)
     {
         File.WriteAllBytes(path, t.EncodeToPNG());
         Object.DestroyImmediate(t);

@@ -144,6 +144,8 @@ class Compositor:
         self.sprites_dir = Path(sprites or REPO / "sprites")
         m = json.loads(manifest.read_text())
         self.ppu = m["pixelsPerUnit"]
+        # The turn every sprite is rendered at, times its own orientation.
+        self.icon_rotation = tuple(m.get("iconRotation", IDENTITY))
         self.supersample = m["supersample"]
         self.depth_scale = m.get("depthScale")
         self.tolerance = 2 * m["mergeDeg"]
@@ -226,12 +228,13 @@ class Compositor:
                                     "parentId": it["_id"]})
         return out
 
-    def drawable(self, items: list[dict]) -> tuple[list[dict], list[dict]]:
+    def drawable(self, items: list[dict], root_q=None) -> tuple[list[dict], list[dict]]:
         """The build without the parts that cannot be drawn, and those parts. A
         skipped part takes everything mounted on it along, since its slot bones are
-        unknown. Raises UnsupportedWeapon when the weapon itself cannot be drawn."""
+        unknown. Raises UnsupportedWeapon when the weapon itself cannot be drawn.
+        root_q as for layers."""
         skipped: list[dict] = []
-        self.layers(items, skipped)
+        self.layers(items, skipped, root_q)
         if not skipped:
             return items, []
         children: dict[str, list[dict]] = {}
@@ -244,9 +247,10 @@ class Compositor:
             stack.extend(children.get(it["_id"], ()))
         return [it for it in items if it["_id"] not in drop], skipped
 
-    def layers(self, items: list[dict], skipped: list[dict] | None = None) -> list[Layer]:
+    def layers(self, items: list[dict], skipped: list[dict] | None = None, root_q=None) -> list[Layer]:
         """Walks an EFTForge build tree (items[0] is the weapon, or a part drawn on
-        its own) into placed layers.
+        its own) into placed layers. root_q turns the whole build (a gun held in a
+        character's hand); by default it stands as on its icon.
         A part that cannot be drawn raises KitbashError, or with a skipped list is
         left out along with its children and appended to it."""
         children: dict[str, list[dict]] = {}
@@ -381,7 +385,8 @@ class Compositor:
         # The icon camera poses the root's loot prefab at its PreviewPivot.Icon.rotation
         # (ItemIconCreator.PoseModelByPivot): identity for every weapon, a part's own
         # pose when it is drawn on its own.
-        root_q = self.pivots.get(items[0]["_tpl"], IDENTITY)
+        if root_q is None:
+            root_q = self.pivots.get(items[0]["_tpl"], IDENTITY)
         try:
             root = self.sprite_for(items[0]["_tpl"], root_q)
         except KitbashError as exc:
@@ -485,20 +490,33 @@ class Compositor:
             return t, None
         return self._cached((sprite["transmit"], qx, qy), make)[0]
 
-    def compose(self, items: list[dict], size=None, origin=None):
-        """Paints the build at sprite resolution, premultiplied.
+    def extent(self, items: list[dict], root_q=None) -> tuple[float, float, float, float]:
+        """The drawn sprites' box relative to the root anchor, sprite pixels:
+        (left, top, right, bottom)."""
+        boxes = self._boxes([L for L in self.layers(items, root_q=root_q) if not L.sprite.get("empty")])
+        return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes))
 
-        Returns (image, root_anchor). With size and origin, paints onto a canvas of
-        that size with the root anchor at origin; otherwise the canvas is fitted
-        and cropped to the build.
-        """
-        # Empty sprites (deliberately invisible parts) only host slots.
-        layers = [L for L in self.layers(items) if not L.sprite.get("empty")]
-        boxes = []
+    @staticmethod
+    def _boxes(layers: list[Layer]) -> list[tuple]:
+        out = []
         for L in layers:
             ax, ay = L.sprite["anchor"]
             w, h = L.sprite["size"]
-            boxes.append((L.x - ax, L.y - ay, w, h))  # top-left, fractional
+            out.append((L.x - ax, L.y - ay, w, h))  # top-left, fractional
+        return out
+
+    def compose(self, items: list[dict], size=None, origin=None, root_q=None, with_depth=False):
+        """Paints the build at sprite resolution, premultiplied.
+
+        Returns (image, root_anchor), and the depth buffer (root origin at 0, FAR
+        where nothing drew) as a third value with with_depth. With size and origin, paints
+        onto a canvas of that size with the root anchor at origin; otherwise the
+        canvas is fitted and cropped to the build. root_q as for layers.
+        """
+        # Empty sprites (deliberately invisible parts) only host slots.
+        layers = [L for L in self.layers(items, root_q=root_q) if not L.sprite.get("empty")]
+        boxes = self._boxes(layers)
 
         if origin is None:
             ox = -min(b[0] for b in boxes) + 1
@@ -533,11 +551,12 @@ class Compositor:
                 tbuf.paste(trans, box)
 
         if origin is not None:
-            return canvas, (ox, oy)
+            return (canvas, (ox, oy), zbuf) if with_depth else (canvas, (ox, oy))
         bbox = canvas.getchannel("A").getbbox()
         if bbox is None:
             raise KitbashError("composite is empty")
-        return canvas.crop(bbox), (ox - bbox[0], oy - bbox[1])
+        anchor = (ox - bbox[0], oy - bbox[1])
+        return (canvas.crop(bbox), anchor, zbuf.crop(bbox)) if with_depth else (canvas.crop(bbox), anchor)
 
     def frame(self, layers: list[Layer]) -> tuple[float, float, float, float]:
         """What the game frames the icon on: the union of every part's renderer

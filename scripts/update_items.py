@@ -43,8 +43,9 @@ KEEP_PROPS = {"Prefab", "Slots", "Chambers", "Cartridges", "Width", "Height", "F
               "ExtraSizeUp", "ExtraSizeDown", "ExtraSizeForceAdd",
               "MaterialType", "IsHalfMask", "ConflictingItems", "BlocksHeadwear",
               "LeanWeaponAgainstBody", "DisplayOnModel", "UseAltMountBone"}
-# The customization fields the character bake reads.
-CUSTOM_KEEP_PROPS = {"BodyPart", "Prefab", "IntegratedArmorVest"}
+# The customization fields the character and hands bakes read: a suit's Body and Hands link a
+# top to its first-person hands.
+CUSTOM_KEEP_PROPS = {"BodyPart", "Prefab", "IntegratedArmorVest", "Body", "Hands"}
 HOLDERS = ("Slots", "Chambers", "Cartridges")
 MISSING = object()
 

@@ -280,12 +280,13 @@ public class KitbashRig : IDisposable
         public byte[] Transmit;
     }
 
-    /// Frames on everything visible at PixelsPerUnit, renders colour and depth, and
+    /// Frames on everything visible at ppu (PixelsPerUnit unless given), renders colour and depth, and
     /// crops both to the alpha bbox. The camera is snapped to the world pixel grid,
     /// so the origin always lands on a pixel corner and Anchor is whole. Null, with
     /// err, on an empty render.
-    public Capture RenderCropped(GameObject go, out string err, float camDistance = CamDistance)
+    public Capture RenderCropped(GameObject go, out string err, float camDistance = CamDistance, float ppu = 0f)
     {
+        if (ppu <= 0f) ppu = PixelsPerUnit;
         err = null;
         var b = RendererBounds(go);
         if (b.extents == Vector3.zero) { err = "no renderers"; return null; }
@@ -295,7 +296,6 @@ public class KitbashRig : IDisposable
             return null;
         }
 
-        float ppu = PixelsPerUnit;
         int cx = Mathf.RoundToInt(b.center.x * ppu), cy = Mathf.RoundToInt(b.center.y * ppu);
         int hw = Mathf.CeilToInt(Mathf.Max(b.max.x * ppu - cx, cx - b.min.x * ppu)) + SpritePad;
         int hh = Mathf.CeilToInt(Mathf.Max(b.max.y * ppu - cy, cy - b.min.y * ppu)) + SpritePad;

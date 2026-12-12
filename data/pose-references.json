@@ -1,0 +1,305 @@
+{
+ "_about": "The default build of each gun pose's reference gun (data/poses.json), as the game's default presets have them, for Kitbash! / Measure Hand Grips, Pose Test Renders and the Pose Editor.",
+ "builds": {
+  "5a7ae0c351dfba0017554310": {
+   "name": "weapon_glock_glock_17_gen3_9x19",
+   "items": [
+    {
+     "_id": "5a88595b86f774182259772e",
+     "_tpl": "5a7ae0c351dfba0017554310"
+    },
+    {
+     "_id": "5a88595b86f7741822597735",
+     "_tpl": "5a6b5f868dc32e000a311389",
+     "parentId": "5a88595b86f774182259772e",
+     "slotId": "mod_barrel"
+    },
+    {
+     "_id": "5a88595b86f7741822597736",
+     "_tpl": "5a6f5e048dc32e00094b97da",
+     "parentId": "5a88595b86f774182259772e",
+     "slotId": "mod_reciever"
+    },
+    {
+     "_id": "5a88595b86f774182259774a",
+     "_tpl": "5a6f5d528dc32e00094b97d9",
+     "parentId": "5a88595b86f7741822597736",
+     "slotId": "mod_sight_rear"
+    },
+    {
+     "_id": "5a88595b86f774182259774b",
+     "_tpl": "5a6f58f68dc32e000a311390",
+     "parentId": "5a88595b86f7741822597736",
+     "slotId": "mod_sight_front"
+    },
+    {
+     "_id": "5a88595b86f7741822597737",
+     "_tpl": "5a718b548dc32e000d46d262",
+     "parentId": "5a88595b86f774182259772e",
+     "slotId": "mod_magazine"
+    }
+   ]
+  },
+  "5926bb2186f7744b1c6c6e60": {
+   "name": "weapon_hk_mp5_navy3_9x19",
+   "items": [
+    {
+     "_id": "61a9f96a84ea0800645777f1",
+     "_tpl": "5926bb2186f7744b1c6c6e60"
+    },
+    {
+     "_id": "61a9f96a84ea0800645777f2",
+     "_tpl": "5926c3b286f774640d189b6b",
+     "parentId": "61a9f96a84ea0800645777f1",
+     "slotId": "mod_magazine"
+    },
+    {
+     "_id": "61a9f96a84ea0800645777f3",
+     "_tpl": "5926c0df86f77462f647f764",
+     "parentId": "61a9f96a84ea0800645777f1",
+     "slotId": "mod_reciever"
+    },
+    {
+     "_id": "61a9f96a84ea0800645777f4",
+     "_tpl": "5926c36d86f77467a92a8629",
+     "parentId": "61a9f96a84ea0800645777f3",
+     "slotId": "mod_handguard"
+    },
+    {
+     "_id": "61a9f96a84ea0800645777f5",
+     "_tpl": "5926d2be86f774134d668e4e",
+     "parentId": "61a9f96a84ea0800645777f3",
+     "slotId": "mod_sight_rear"
+    },
+    {
+     "_id": "61a9f96a84ea0800645777f6",
+     "_tpl": "5926d3c686f77410de68ebc8",
+     "parentId": "61a9f96a84ea0800645777f3",
+     "slotId": "mod_stock"
+    },
+    {
+     "_id": "61a9f96a84ea0800645777f7",
+     "_tpl": "5926e16e86f7742f5a0f7ecb",
+     "parentId": "61a9f96a84ea0800645777f3",
+     "slotId": "mod_muzzle"
+    },
+    {
+     "_id": "61a9f96a84ea0800645777f8",
+     "_tpl": "5926c32286f774616e42de99",
+     "parentId": "61a9f96a84ea0800645777f1",
+     "slotId": "mod_charge"
+    }
+   ]
+  },
+  "5447a9cd4bdc2dbd208b4567": {
+   "name": "weapon_colt_m4a1_556x45",
+   "items": [
+    {
+     "_id": "6396b722d604e334650f9726",
+     "_tpl": "5447a9cd4bdc2dbd208b4567"
+    },
+    {
+     "_id": "6396b722d604e334650f9727",
+     "_tpl": "55d4b9964bdc2d1d4e8b456e",
+     "parentId": "6396b722d604e334650f9726",
+     "slotId": "mod_pistol_grip"
+    },
+    {
+     "_id": "6396b722d604e334650f9728",
+     "_tpl": "55d4887d4bdc2d962f8b4570",
+     "parentId": "6396b722d604e334650f9726",
+     "slotId": "mod_magazine"
+    },
+    {
+     "_id": "6396b722d604e334650f9729",
+     "_tpl": "55d355e64bdc2d962f8b4569",
+     "parentId": "6396b722d604e334650f9726",
+     "slotId": "mod_reciever"
+    },
+    {
+     "_id": "6396b722d604e334650f972a",
+     "_tpl": "55d3632e4bdc2d972f8b4569",
+     "parentId": "6396b722d604e334650f9729",
+     "slotId": "mod_barrel"
+    },
+    {
+     "_id": "6396b722d604e334650f972b",
+     "_tpl": "544a38634bdc2d58388b4568",
+     "parentId": "6396b722d604e334650f972a",
+     "slotId": "mod_muzzle"
+    },
+    {
+     "_id": "6396b722d604e334650f972c",
+     "_tpl": "5ae30e795acfc408fb139a0b",
+     "parentId": "6396b722d604e334650f972a",
+     "slotId": "mod_gas_block"
+    },
+    {
+     "_id": "6396b722d604e334650f972d",
+     "_tpl": "5ae30db85acfc408fb139a05",
+     "parentId": "6396b722d604e334650f9729",
+     "slotId": "mod_handguard"
+    },
+    {
+     "_id": "6396b722d604e334650f972e",
+     "_tpl": "637f57a68d137b27f70c4968",
+     "parentId": "6396b722d604e334650f972d",
+     "slotId": "mod_handguard"
+    },
+    {
+     "_id": "6396b722d604e334650f972f",
+     "_tpl": "5ae30bad5acfc400185c2dc4",
+     "parentId": "6396b722d604e334650f9729",
+     "slotId": "mod_sight_rear"
+    },
+    {
+     "_id": "6396b722d604e334650f9730",
+     "_tpl": "5649be884bdc2d79388b4577",
+     "parentId": "6396b722d604e334650f9726",
+     "slotId": "mod_stock"
+    },
+    {
+     "_id": "6396b722d604e334650f9731",
+     "_tpl": "55d4ae6c4bdc2d8b2f8b456e",
+     "parentId": "6396b722d604e334650f9730",
+     "slotId": "mod_stock_000"
+    },
+    {
+     "_id": "6396b722d604e334650f9732",
+     "_tpl": "55d44fd14bdc2d962f8b456e",
+     "parentId": "6396b722d604e334650f9726",
+     "slotId": "mod_charge"
+    }
+   ]
+  },
+  "54491c4f4bdc2db1078b4568": {
+   "name": "weapon_izhmeh_mr133_12g",
+   "items": [
+    {
+     "_id": "584148f2245977598f1ad381",
+     "_tpl": "54491c4f4bdc2db1078b4568"
+    },
+    {
+     "_id": "584148f2245977598f1ad382",
+     "_tpl": "55d4491a4bdc2d882f8b456e",
+     "parentId": "584148f2245977598f1ad381",
+     "slotId": "mod_barrel"
+    },
+    {
+     "_id": "584148f2245977598f1ad383",
+     "_tpl": "55d45d3f4bdc2d972f8b456c",
+     "parentId": "584148f2245977598f1ad381",
+     "slotId": "mod_handguard"
+    },
+    {
+     "_id": "584148f2245977598f1ad384",
+     "_tpl": "55d484b44bdc2d1d4e8b456d",
+     "parentId": "584148f2245977598f1ad381",
+     "slotId": "mod_magazine"
+    },
+    {
+     "_id": "584148f2245977598f1ad385",
+     "_tpl": "56083cba4bdc2de22e8b456f",
+     "parentId": "584148f2245977598f1ad381",
+     "slotId": "mod_stock"
+    }
+   ]
+  },
+  "64637076203536ad5600c990": {
+   "name": "weapon_zid_pkm_762x54r",
+   "items": [
+    {
+     "_id": "64cbdff43ccb85468628d605",
+     "_tpl": "64637076203536ad5600c990"
+    },
+    {
+     "_id": "64cbdff43ccb85468628d606",
+     "_tpl": "646371779f5f0ea59a04c204",
+     "parentId": "64cbdff43ccb85468628d605",
+     "slotId": "mod_pistolgrip"
+    },
+    {
+     "_id": "64cbdff43ccb85468628d607",
+     "_tpl": "646371faf2404ab67905c8e9",
+     "parentId": "64cbdff43ccb85468628d605",
+     "slotId": "mod_barrel"
+    },
+    {
+     "_id": "64cbdff43ccb85468628d608",
+     "_tpl": "6492efb8cfcf7c89e701abf3",
+     "parentId": "64cbdff43ccb85468628d607",
+     "slotId": "mod_muzzle"
+    },
+    {
+     "_id": "64cbdff43ccb85468628d609",
+     "_tpl": "646372518610c40fc20204e8",
+     "parentId": "64cbdff43ccb85468628d605",
+     "slotId": "mod_magazine"
+    },
+    {
+     "_id": "64cbdff43ccb85468628d60a",
+     "_tpl": "646371a9f2404ab67905c8e6",
+     "parentId": "64cbdff43ccb85468628d605",
+     "slotId": "mod_stock"
+    },
+    {
+     "_id": "64cbdff43ccb85468628d60b",
+     "_tpl": "6464d870bb2c580352070cc4",
+     "parentId": "64cbdff43ccb85468628d605",
+     "slotId": "mod_bipod"
+    },
+    {
+     "_id": "64cbdff43ccb85468628d60c",
+     "_tpl": "6492fb8253acae0af00a29b6",
+     "parentId": "64cbdff43ccb85468628d605",
+     "slotId": "mod_sight_rear"
+    }
+   ]
+  },
+  "55801eed4bdc2d89578b4588": {
+   "name": "weapon_izhmash_sv-98_762x54r",
+   "items": [
+    {
+     "_id": "629762133e4c46444179c8fd",
+     "_tpl": "55801eed4bdc2d89578b4588"
+    },
+    {
+     "_id": "629762133e4c46444179c8fe",
+     "_tpl": "559ba5b34bdc2d1f1a8b4582",
+     "parentId": "629762133e4c46444179c8fd",
+     "slotId": "mod_magazine"
+    },
+    {
+     "_id": "629762133e4c46444179c8ff",
+     "_tpl": "56083e1b4bdc2dc8488b4572",
+     "parentId": "629762133e4c46444179c8fd",
+     "slotId": "mod_sight_rear"
+    },
+    {
+     "_id": "629762133e4c46444179c900",
+     "_tpl": "56083eab4bdc2d26448b456a",
+     "parentId": "629762133e4c46444179c8fd",
+     "slotId": "mod_tactical"
+    },
+    {
+     "_id": "629762133e4c46444179c901",
+     "_tpl": "560e620e4bdc2d724b8b456b",
+     "parentId": "629762133e4c46444179c8fd",
+     "slotId": "mod_muzzle"
+    },
+    {
+     "_id": "629762133e4c46444179c902",
+     "_tpl": "61faa91878830f069b6b7967",
+     "parentId": "629762133e4c46444179c8fd",
+     "slotId": "mod_stock"
+    },
+    {
+     "_id": "629762133e4c46444179c903",
+     "_tpl": "56ea8222d2720b69698b4567",
+     "parentId": "629762133e4c46444179c902",
+     "slotId": "mod_bipod"
+    }
+   ]
+  }
+ }
+}

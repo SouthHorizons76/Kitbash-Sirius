@@ -113,7 +113,31 @@ image = cc.render(
 image.save("headshot.webp")
 ```
 
-`equipment` 是游戏内部格式的物品列表（`_id`、`_tpl`、`slotId`、`parentId`，可选 `upd`）。穿戴物品是位于 `ArmorVest`、`TacticalVest`、`Backpack`、`Headwear`、`Earpiece`、`Eyewear`、`FaceCover` 和 `ArmBand` 槽位中的物品，它们的子项即为其配件，其余物品会被忽略。面罩和夜视仪与头盔图标一样遵循 `Togglable.On`。携带的武器暂不绘制，头像始终使用持枪姿势。每次合成约 0.2 秒。
+`equipment` 是游戏内部格式的物品列表（`_id`、`_tpl`、`slotId`、`parentId`，可选 `upd`）。穿戴物品是位于 `ArmorVest`、`TacticalVest`、`Backpack`、`Headwear`、`Earpiece`、`Eyewear`、`FaceCover` 和 `ArmBand` 槽位中的物品，它们的子项即为其配件，其余物品会被忽略。面罩和夜视仪与头盔图标一样遵循 `Togglable.On`。完成下方的持枪烘焙后，全身图会在右手握住档案中的枪（优先主武器，其次副武器，再次手枪）；未烘焙时双手为空。头像始终使用持枪姿势，且从不显示枪。每次合成约 0.2 秒，有枪时多约 0.1 秒。
+
+### 手中的枪
+
+全身图按枪的类型使用六种姿势之一（手枪、冲锋枪、步枪、霰弹枪、机枪、精确射手步枪），定义在 `data/poses.json`，每种姿势的参考枪在 `data/pose-references.json`。它需要武器烘焙的检查结果（`Inspect All`，见首次烘焙）和上方的全身烘焙。然后：
+
+```
+Unity: Kitbash! / Measure Hand Grips          # data/hand-grips.json：每种姿势的手掌，每把枪的握把
+python scripts/orientations.py --hands       # 每把手持枪械可装配件的角度
+Unity: Kitbash! / Bake Hand Sprites (all)     # sprites/hands，data/sprites-hands.manifest.json
+python scripts/pack_sprites.py --hands
+Unity: Kitbash! / Bake Character Poses        # 每种姿势烘焙一次全身，手臂摆好姿势
+python -m kitbash.character pack all
+```
+
+手持精灵图约 35,600 张（打包后 178 MB），每种姿势的身体约 730 张（115 MB）。`Kitbash! / Pose Editor` 可以在场景中移动姿势的枪和手肘并保存到 `data/poses.json`；`Kitbash! / Pose Test Renders` 会把每种姿势连同参考枪渲染到 `data/render/poses/`。修改姿势后，请从 Measure Hand Grips 开始重新执行上述步骤。枪的握持和绘制方式见 [spec/character.md](spec/character.md)。
+
+### 第一人称手部
+
+```
+Unity: Kitbash! / Bake Hands (all)            # sprites/fp-hands，data/hands.manifest.json
+python -m kitbash.character pack hands
+```
+
+按游戏第一人称的样子绘制每件上衣的手部，手背和手心两种姿势，每张都是 1920 px 宽的成品图片（不参与合成）。没有自带手部模型的上衣会用上衣本身的模型绘制，这需要全身烘焙。可以先用 `Kitbash! / Bake Hands Preview` 把两件上衣烘焙到 `data/render/hands/`，检查环境是否正确。
 
 ## 游戏更新
 

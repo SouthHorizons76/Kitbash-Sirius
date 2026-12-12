@@ -1,6 +1,7 @@
 """Convert baked PNG sprites to WebP and point the manifest at them.
 
     python scripts/pack_sprites.py
+    python scripts/pack_sprites.py --hands   # the guns held in the full-body hand
 
 Colour: lossy WebP q90 (measured: no change at icon size). Depth: lossless, since
 the channels encode a 16-bit number. Idempotent: only entries still pointing at
@@ -8,13 +9,15 @@ the channels encode a 16-bit number. Idempotent: only entries still pointing at
 """
 
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
 
 REPO = Path(__file__).resolve().parent.parent
-MANIFEST = REPO / "data" / "sprites.manifest.json"
-SPRITES = REPO / "sprites"
+HANDS = "--hands" in sys.argv[1:]
+MANIFEST = REPO / "data" / ("sprites-hands.manifest.json" if HANDS else "sprites.manifest.json")
+SPRITES = REPO / "sprites" / ("hands" if HANDS else "")
 
 
 def convert(rel: str, **webp) -> str:

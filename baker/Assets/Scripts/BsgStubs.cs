@@ -278,6 +278,22 @@ namespace EFT.Visual
     // On an armor vest's dress: the body suit takes its vest mesh, not its armor mesh.
     public class VestlikeArmor : MonoBehaviour { }
 
+    // An armband's dress: its skins (_main), each given the mesh made for the worn
+    // body suit (_customizationIdPair: a suit's customization id and one mesh per skin),
+    // else the first pair's.
+    public class ArmBandView : MonoBehaviour
+    {
+        [Serializable]
+        public class MeshCustomizationIdPair
+        {
+            public string CustomizationId;
+            public Mesh[] Meshes;
+        }
+
+        public MeshCustomizationIdPair[] _customizationIdPair;
+        public Diz.Skinning.Skin[] _main;
+    }
+
     // A suit with a hood: _hooded objects shown and _notHooded hidden while hooded,
     // which is when no headwear is worn and no face cover takes its place.
     public class HoodedDress : MonoBehaviour

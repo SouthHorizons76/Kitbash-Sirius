@@ -1,11 +1,16 @@
 // Renders every (model, orientation) sprite in data/orientations.json and writes
 // sprites/<model>/<n>.png plus data/sprites.manifest.json (see spec/manifest.md).
 //
+// The hands set does the same for guns held in the full-body character's hand:
+// data/orientations-hands.json (scripts/orientations.py --hands) into sprites/hands
+// and data/sprites-hands.manifest.json, at the full body's density.
+//
 // Anchors, slot offsets and child orientations are measured from the rendered
 // transforms, never recomputed. Re-running merges into the existing manifest.
 //
 // Menu: Kitbash! / Bake Sprites (subset)   data/orientations.subset.json only
 //       Kitbash! / Bake Sprites (all)
+//       Kitbash! / Bake Hand Sprites (subset | all)
 
 using System;
 using System.Collections.Generic;
@@ -21,14 +26,52 @@ using Debug = UnityEngine.Debug;
 
 public static class KitbashBake
 {
-    static string ManifestPath => Path.Combine(DataDir, "sprites.manifest.json");
-    static string ReportPath => Path.Combine(DataDir, "bake-report.json");
+    /// What a bake reads and writes, and at what scale.
+    class SpriteSet
+    {
+        public string Orientations, Subset, Manifest, Report, Dir;
+        public float Ppu;
+    }
+
+    static readonly SpriteSet Icons = new SpriteSet
+    {
+        Orientations = "orientations.json", Subset = "orientations.subset.json",
+        Manifest = "sprites.manifest.json", Report = "bake-report.json",
+        Dir = SpritesDir, Ppu = PixelsPerUnit,
+    };
+
+    /// Guns in the full-body character's hand: the full body's density, rendered at
+    /// twice its output (KitbashCharacter.FullPpu) like its own pieces.
+    static readonly SpriteSet Hands = new SpriteSet
+    {
+        Orientations = "orientations-hands.json", Subset = "orientations-hands.subset.json",
+        Manifest = "sprites-hands.manifest.json", Report = "bake-hands-report.json",
+        Dir = Path.Combine(SpritesDir, "hands"), Ppu = KitbashCharacter.FullPpu * 2f,
+    };
+
+    static SpriteSet S = Icons;
+
+    static string ManifestPath => Path.Combine(DataDir, S.Manifest);
+    static string ReportPath => Path.Combine(DataDir, S.Report);
     const int ManifestVersion = 5;
+
+    [MenuItem("Kitbash!/Bake Hand Sprites (subset)")]
+    public static void RunHandsSubset() => WithSet(Hands, RunSubset);
+
+    [MenuItem("Kitbash!/Bake Hand Sprites (all)")]
+    public static void RunHandsAll() => WithSet(Hands, RunAll);
+
+    static void WithSet(SpriteSet set, Action bake)
+    {
+        S = set;
+        try { bake(); }
+        finally { S = Icons; }
+    }
 
     [MenuItem("Kitbash!/Bake Sprites (subset)")]
     public static void RunSubset()
     {
-        var subset = JObject.Parse(File.ReadAllText(Path.Combine(DataDir, "orientations.subset.json")));
+        var subset = JObject.Parse(File.ReadAllText(Path.Combine(DataDir, S.Subset)));
         var only = ((JObject)subset["models"]).Properties()
             .ToDictionary(p => p.Name, p => p.Value.Select(i => (int)i).ToList());
         Bake(only);
@@ -41,7 +84,7 @@ public static class KitbashBake
     {
         var sw = Stopwatch.StartNew();
         var slots = JObject.Parse(File.ReadAllText(Path.Combine(DataDir, "slots.json")));
-        var orientsFile = JObject.Parse(File.ReadAllText(Path.Combine(DataDir, "orientations.json")));
+        var orientsFile = JObject.Parse(File.ReadAllText(Path.Combine(DataDir, S.Orientations)));
         var orients = (JObject)orientsFile["models"];
 
         var manifest = LoadManifest();
@@ -345,7 +388,7 @@ public static class KitbashBake
         var p = t.position;
         return new JObject
         {
-            ["offset"] = new JArray(R(p.x * PixelsPerUnit), R(-p.y * PixelsPerUnit)),
+            ["offset"] = new JArray(R(p.x * S.Ppu), R(-p.y * S.Ppu)),
             ["z"] = Math.Round(p.z, 6),
             ["q"] = Q(Quaternion.Inverse(IconRotation) * t.rotation),
         };
@@ -372,22 +415,22 @@ public static class KitbashBake
     static JObject Visual(KitbashRig rig, GameObject go, string model, string stem,
                           out string err, ref long bytes)
     {
-        var cap = rig.RenderCropped(go, out err);
+        var cap = rig.RenderCropped(go, out err, CamDistance, S.Ppu);
         if (cap == null) { err += "; " + KitbashRig.DescribeRenderers(go); return null; }
         // What the game frames icons on: the union of renderer world AABBs, minus
         // lenses and muzzle jets, as the game's icons are. Sprite pixels relative to
         // the anchor, image axes.
         var fb = KitbashRig.RendererBounds(go, ExcludedFromBounds);
         var frame = fb.extents == Vector3.zero ? null : new JArray(
-            R(fb.min.x * PixelsPerUnit), R(-fb.max.y * PixelsPerUnit),
-            R(fb.max.x * PixelsPerUnit), R(-fb.min.y * PixelsPerUnit));
+            R(fb.min.x * S.Ppu), R(-fb.max.y * S.Ppu),
+            R(fb.max.x * S.Ppu), R(-fb.min.y * S.Ppu));
         var cropped = cap.Color;
         try
         {
             int cw = cropped.width, ch = cropped.height;
             var png = cropped.EncodeToPNG();
             var depthPng = KitbashRig.EncodeDepth(cap.Depth, cw, ch);
-            var dir = Path.Combine(SpritesDir, model);
+            var dir = Path.Combine(S.Dir, model);
             Directory.CreateDirectory(dir);
             File.WriteAllBytes(Path.Combine(dir, $"{stem}.png"), png);
             File.WriteAllBytes(Path.Combine(dir, $"{stem}.depth.png"), depthPng);
@@ -424,17 +467,17 @@ public static class KitbashBake
         if (File.Exists(ManifestPath))
         {
             var m = JObject.Parse(File.ReadAllText(ManifestPath));
-            if ((float)m["pixelsPerUnit"] == PixelsPerUnit && (int)m["version"] == ManifestVersion) return m;
+            if ((float)m["pixelsPerUnit"] == S.Ppu && (int)m["version"] == ManifestVersion) return m;
             Debug.LogWarning("Existing manifest has a different scale or version; starting fresh.");
         }
         return new JObject
         {
             ["version"] = ManifestVersion,
-            ["pixelsPerUnit"] = PixelsPerUnit,
+            ["pixelsPerUnit"] = S.Ppu,
             ["supersample"] = Supersample,
             ["depthScale"] = DepthScale,
             ["iconRotation"] = Q(IconRotation),
-            ["mergeDeg"] = (float)JObject.Parse(File.ReadAllText(Path.Combine(DataDir, "orientations.json")))["mergeDeg"],
+            ["mergeDeg"] = (float)JObject.Parse(File.ReadAllText(Path.Combine(DataDir, S.Orientations)))["mergeDeg"],
             ["templates"] = new JObject(),
             ["models"] = new JObject(),
         };

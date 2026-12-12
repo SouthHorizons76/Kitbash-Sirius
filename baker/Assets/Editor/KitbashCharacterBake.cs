@@ -25,6 +25,12 @@
 //       Kitbash! / Bake Character Subset (both views): only data/character.subset.json's
 //       suits and items, merged into the existing manifests; sprites no entry names
 //       any more are deleted.
+//       Kitbash! / Bake Character Poses: the full body once per gun pose
+//       (data/poses.json), arms posed, into sprites/character/full-<pose> and
+//       data/character-full-<pose>.manifest.json. Only pieces that move with a posed
+//       arm are baked there; the compositor takes the rest from the full body.
+//       Kitbash! / Bake Character Subset (every view): the subset in the headshot, the
+//       full body and each gun pose's full body.
 
 using System;
 using System.Collections.Generic;
@@ -58,6 +64,8 @@ public static class KitbashCharacterBake
         public bool Feet, IconLights;
         public float DepthOrigin, DepthScale;
         public Func<GameObject, PlayerIcon.Layers> Capture;
+        /// A gun pose: the full body with its arms posed, holding only what they move.
+        public KitbashPoses.Def PoseDef;
         public int OutW => W / 2;
         public int OutH => H / 2;
         public string OutDir => Path.Combine(SpritesDir, "character", Name);
@@ -105,6 +113,69 @@ public static class KitbashCharacterBake
     // KitbashCharacterBake.SubsetHeadshot)
     [MenuItem("Kitbash!/Bake Character Subset (headshot)")]
     public static void SubsetHeadshot() => RunSubset(Headshot);
+
+    // The subset in every view: headshot, full body, and each gun pose's full body
+    // (which keep their own bodies, for the arms).
+    [MenuItem("Kitbash!/Bake Character Subset (every view)")]
+    static void SubsetEvery()
+    {
+        RunSubset(new[] { Headshot, Full }.Concat(KitbashPoses.Load().Select(ForPose)).ToArray());
+    }
+
+    [MenuItem("Kitbash!/Bake Character Poses")]
+    public static void Poses()
+    {
+        foreach (var def in KitbashPoses.Load()) Run(ForPose(def), false);
+    }
+
+    /// The full body for one gun pose.
+    static View ForPose(KitbashPoses.Def def) => new View
+    {
+        Name = "full-" + def.Name, Pose = def.Name, WeaponType = -1,
+        Manifest = $"character-full-{def.Name}.manifest.json",
+        W = Full.W, H = Full.H, IconLights = true,
+        DepthOrigin = Full.DepthOrigin, DepthScale = Full.DepthScale,
+        Capture = CaptureFull, PoseDef = def,
+    };
+
+    /// Poses the arms for a gun pose, as the pose editor does: the right palm where
+    /// data/hand-grips.json measured it, the hand closed on the grip, the left arm when
+    /// the pose has one. Returns every bone a posed arm moves.
+    static HashSet<Transform> PoseArms(Ctx ctx, KitbashPoses.Def def)
+    {
+        var c = ctx.Character;
+        c.transform.SetPositionAndRotation(Vector3.zero, KitbashCharacter.IconTurn);
+        var palm = JObject.Parse(File.ReadAllText(Path.Combine(DataDir, "hand-grips.json")))["poses"][def.Name]["palm"];
+        var pos = new Vector3((float)palm["p"][0], (float)palm["p"][1], (float)palm["p"][2]);
+        var rot = new Quaternion((float)palm["q"][0], (float)palm["q"][1], (float)palm["q"][2], (float)palm["q"][3]);
+        var fingers = KitbashPoses.GripFingers(c, ctx.Log, def.Hand);
+        ctx.Log.Add($"pose {def.Name}: {KitbashPoses.ReachRight(c, pos, rot, c.transform.TransformPoint(def.Elbow))}");
+        KitbashPoses.CloseHand(c, fingers);
+        var moved = new HashSet<Transform>();
+        void Under(string name)
+        {
+            var t = c.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == name);
+            if (t != null) moved.UnionWith(t.GetComponentsInChildren<Transform>(true));
+        }
+        Under("Base HumanRUpperarm");
+        if (def.HasLeft)
+        {
+            ctx.Log.Add($"pose {def.Name}: " + KitbashPoses.Reach(c, true, c.transform.TransformPoint(def.LeftPalm),
+                c.transform.rotation * def.LeftRot, c.transform.TransformPoint(def.LeftElbow)));
+            Under("Base HumanLUpperarm");
+        }
+        return moved;
+    }
+
+    /// Whether a piece moves with a posed arm: a skinned mesh bound to one of its
+    /// bones, or anything hung under one.
+    static bool MovesWithArms(GameObject go, HashSet<Transform> arms)
+    {
+        if (arms.Contains(go.transform.parent)) return true;
+        for (var t = go.transform.parent; t != null; t = t.parent) if (arms.Contains(t)) return true;
+        return go.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+            .Any(r => r.enabled && r.bones != null && r.bones.Any(b => b != null && arms.Contains(b)));
+    }
 
     /// The full body: orthographic, from the front, the character turned as item
     /// icons are, under the item icon rig's lights (no shadows).
@@ -154,6 +225,8 @@ public static class KitbashCharacterBake
         public readonly Dictionary<string, string> ByPose = new Dictionary<string, string>();
         public readonly List<string> Log = new List<string>();
         public int Captured, Shared, Empty;
+        /// For a gun pose, the bones its arms move; null otherwise.
+        public HashSet<Transform> Arms;
     }
 
     static string SubsetPath => Path.Combine(DataDir, "character.subset.json");
@@ -253,7 +326,7 @@ public static class KitbashCharacterBake
             ["depthOrigin"] = view.DepthOrigin,
             ["depthScale"] = view.DepthScale,
         };
-        if (view == Full)
+        if (view == Full || view.PoseDef != null)
             manifest["frame"] = new JArray(FullFrame.xMin, FullFrame.yMin, FullFrame.width, FullFrame.height);
         // A subset starts from the old entries and pieces; what it bakes replaces them.
         var heads = old?["heads"] as JObject ?? new JObject();
@@ -283,6 +356,13 @@ public static class KitbashCharacterBake
                 ctx.Character.SetActive(true);
                 foreach (var r in ctx.Character.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
                 KitbashCharacter.Pose(ctx.Character, ctx.Log, view.WeaponType);
+                // A gun pose: its arms posed, and only the body suits and worn items they move.
+                if (view.PoseDef != null)
+                {
+                    ctx.Arms = PoseArms(ctx, view.PoseDef);
+                    parts["head"].Clear();
+                    parts["feet"].Clear();
+                }
                 ctx.Skeleton = ctx.Character.GetComponentsInChildren<Skeleton>(true).OrderByDescending(s => s.Bones.Count).First();
                 ctx.Bones = ctx.Character.GetComponentInChildren<PlayerBones>(true);
 
@@ -365,6 +445,7 @@ public static class KitbashCharacterBake
             // can't be drawn on it.
             if (tally[2] > 0) { ctx.Log.Add($"{part} {ctx.Custom[id]["_name"]}: skipped, {tally[2]} bones missing"); return null; }
             foreach (var g in inst.GetComponentsInChildren<LODGroup>(true)) g.ForceLOD(0);
+            if (ctx.Arms != null && !MovesWithArms(inst, ctx.Arms)) return null;
             var own = Drawn(inst);
             var entry = new JObject();
             var variants = new JObject();
@@ -462,6 +543,7 @@ public static class KitbashCharacterBake
                 go.transform.localPosition = Vector3.zero;
             }
             foreach (var g in go.GetComponentsInChildren<LODGroup>(false)) g.ForceLOD(0);
+            if (ctx.Arms != null && !MovesWithArms(go, ctx.Arms)) return null;
 
             // What the outfit rules read from the template.
             var entry = new JObject { ["slot"] = slot, ["skinned"] = skinned };
@@ -472,6 +554,41 @@ public static class KitbashCharacterBake
                 entry["halfMask"] = (bool?)props["IsHalfMask"] == true;
                 entry["blocksHood"] = ((props["ConflictingItems"] as JArray)?.Count ?? 0) > 0
                                       || (bool?)props["BlocksHeadwear"] == true;
+            }
+            // An armband (ArmBandView) has meshes made for each body suit's sleeve: one piece
+            // per suit (byBody), the compositor picks the worn one. The first suit's
+            // meshes stay on for the item's own variant, as the game falls back to them.
+            var bands = go.GetComponentsInChildren<ArmBandView>(true);
+            if (bands.Length > 0)
+            {
+                var byBody = new JObject();
+                var ids = bands.SelectMany(b => b._customizationIdPair ?? new ArmBandView.MeshCustomizationIdPair[0])
+                    .Select(p => p.CustomizationId).Where(i => !string.IsNullOrEmpty(i)).Distinct().ToList();
+                void Fit(string bodyId)
+                {
+                    var tally = new int[3];
+                    foreach (var ab in bands)
+                    {
+                        var pairs = ab._customizationIdPair ?? new ArmBandView.MeshCustomizationIdPair[0];
+                        var pair = pairs.FirstOrDefault(p => p.CustomizationId == bodyId) ?? pairs.FirstOrDefault();
+                        var main = ab._main ?? new Skin[0];
+                        for (int i = 0; i < main.Length; i++)
+                        {
+                            var mesh = pair?.Meshes != null && i < pair.Meshes.Length ? pair.Meshes[i] : null;
+                            if (mesh != null && main[i]?._skinnedMeshRenderer != null) main[i]._skinnedMeshRenderer.sharedMesh = mesh;
+                            KitbashCharacter.BindLods(tpl, new AbstractSkin[] { main[i] }, ctx.Skeleton, tally, ctx.Log);
+                        }
+                    }
+                }
+                foreach (var id in ids)
+                {
+                    Fit(id);
+                    var piece = Shoot(ctx, Drawn(go), $"item_{tpl}_body_{id}", null);
+                    if (piece != null) byBody[id] = piece;
+                }
+                if (ids.Count > 0) Fit(ids[0]);
+                entry["byBody"] = byBody;
+                ctx.Log.Add($"{slot} {tpl}: {byBody.Count} body suit fits");
             }
             BakeNode(ctx, go, model, tpl, $"{slot}/{tpl}", entry, 0, !skinned);
             return entry;

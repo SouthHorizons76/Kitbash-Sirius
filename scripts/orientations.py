@@ -22,6 +22,12 @@ With data/icon-poses.json (Kitbash! / Inspect Icon Poses), it also walks:
 
 --only writes data/orientations.subset.json: the (model, orientation index) pairs
 reachable from those weapons, indices into the full list, for test bakes.
+
+--hands walks the guns held in the full-body character's right hand instead
+(data/hand-grips.json, Kitbash! / Measure Hand Grips): each gun's model is turned so
+its grip marker matches its pose's palm, and every part it can carry follows from
+there. It reads and writes the hands set: data/orientations-hands.json,
+data/sprites-hands.manifest.json and data/orientations-hands.subset.json.
 """
 
 import argparse
@@ -108,6 +114,8 @@ def main():
     ap.add_argument("--only", nargs="+", metavar="TPL")
     ap.add_argument("--lone-parts", action="store_true",
                     help="also bake every pose a part's children take when it is drawn on its own")
+    ap.add_argument("--hands", action="store_true",
+                    help="the guns in the full-body character's hand (data/hand-grips.json)")
     ap.add_argument("--new", action="store_true",
                     help="write data/orientations.subset.json with only the orientations the manifest "
                          "has no sprite for, plus every orientation of a model with a folded state")
@@ -231,20 +239,35 @@ def main():
                 if ammo in slots:
                     walk(ammo, round_q, root)
 
-    for tpl, v in slots.items():
-        if v["isWeapon"] and tpl in model_of:
-            walk(tpl, IDENTITY, tpl)
-    for tpl, q in sorted(pivots.items()):
-        if slots[tpl].get("isHeadwear"):
-            walk(tpl, q, tpl)
-    if args.lone_parts:
+    suffix = "-hands" if args.hands else ""
+    hand_roots = {}
+    if args.hands:
+        # The model's turn in the full body's frame is the palm's times the inverse of
+        # its grip marker's turn within the model; relative to the frame sprites are
+        # rendered in, inv(ICON_ROTATION) times that.
+        grips = json.loads((DATA / "hand-grips.json").read_text())
+        for tpl, g in sorted(grips["weapons"].items()):
+            if tpl not in model_of or tpl not in slots:
+                continue
+            palm = tuple(grips["poses"][g["pose"]]["palm"]["q"])
+            world = qmul(palm, qinv(qnorm(tuple(g["marker"]["q"]))))
+            hand_roots[tpl] = qnorm(qmul(qinv(ICON_ROTATION), world))
+            walk(tpl, hand_roots[tpl], tpl)
+    else:
+        for tpl, v in slots.items():
+            if v["isWeapon"] and tpl in model_of:
+                walk(tpl, IDENTITY, tpl)
         for tpl, q in sorted(pivots.items()):
-            walk(tpl, q, tpl)
+            if slots[tpl].get("isHeadwear"):
+                walk(tpl, q, tpl)
+        if args.lone_parts:
+            for tpl, q in sorted(pivots.items()):
+                walk(tpl, q, tpl)
 
-    prev_path = DATA / "orientations.json"
+    prev_path = DATA / f"orientations{suffix}.json"
     prev = json.loads(prev_path.read_text())["models"] if prev_path.exists() else {}
     # Keep the indices the manifest has sprites under; later ones were never baked.
-    manifest_path = DATA / "sprites.manifest.json"
+    manifest_path = DATA / f"sprites{suffix}.manifest.json"
     baked = json.loads(manifest_path.read_text())["models"] if manifest_path.exists() else {}
     prev_reps = {m: [tuple(q) for q in v["orientations"][:len(baked.get(m, []))]] for m, v in prev.items()}
     reps = {m: cluster([q for _, q in sorted(seen[m].items())], prev_reps.get(m)) for m in seen}
@@ -282,14 +305,17 @@ def main():
             for m in sorted(seen)
         },
     }
-    (DATA / "orientations.json").write_text(json.dumps(out, indent=1))
+    if args.hands:
+        # Each held gun's root, relative to the sprites' frame, for the compositor.
+        out["handRoots"] = {t: [round(c, 7) for c in q] for t, q in sorted(hand_roots.items())}
+    (DATA / f"orientations{suffix}.json").write_text(json.dumps(out, indent=1))
 
     if args.new:
         subset = {m: sorted({i for i in range(len(r)) if i >= len(baked.get(m, [])) or baked[m][i] is None}
                             | (set(range(len(r))) if m in folding_models else set()))
                   for m, r in reps.items()}
         subset = {m: v for m, v in sorted(subset.items()) if v}
-        (DATA / "orientations.subset.json").write_text(json.dumps(
+        (DATA / f"orientations{suffix}.subset.json").write_text(json.dumps(
             {"weapons": [], "models": subset}, indent=1))
         print(f"new: {len(subset)} models, {sum(len(v) for v in subset.values())} sprites")
 
@@ -301,7 +327,7 @@ def main():
                 if roots_of[(m, k)] & want:
                     i = min(range(len(reps[m])), key=lambda j: angle_deg(q, reps[m][j]))
                     subset[m].add(i)
-        (DATA / "orientations.subset.json").write_text(json.dumps(
+        (DATA / f"orientations{suffix}.subset.json").write_text(json.dumps(
             {"weapons": sorted(want), "models": {m: sorted(v) for m, v in sorted(subset.items())}},
             indent=1))
         print(f"subset: {len(subset)} models, {sum(len(v) for v in subset.values())} sprites")

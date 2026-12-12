@@ -14,7 +14,7 @@ directly in Unity and is the reference every bake is checked against.
 | Model | at (0.01, -1.68, 2.0) from the camera, turned 180 | turned 185, in a fixed 1.4 x 2.2 m frame |
 | Output | 500 x 500; each sprite rendered at 1000 x 1000 and halved | 788 x 1238 at 562.5 px per metre, the same way |
 | Lights | the player icon's seven, scaled by 0.6 (`PlayerIcon.cs`) | the item icon rig, no shadows |
-| Pose | armed if a weapon is carried, else empty hands | empty hands |
+| Pose | armed if a weapon is carried, else empty hands | the held gun's pose (below), else empty hands |
 
 The headshot matches the game's own (checked against its icon cache). The full
 body is ours to frame. Its lights cast no shadows, so its pieces composite with
@@ -52,7 +52,7 @@ A variant is a mesh or object set chosen by the rest of the outfit:
 | Eyewear | 41 | base, clipped |
 | Face cover | 132 | base, clipped |
 | Armband | 39 | one |
-| Carried weapons | 138 long, 31 pistols, 31 knives | weapon part sprites at each carry pose |
+| Gun in hand (full body) | 178 guns, 6 poses | the posed body pieces per pose; the gun's parts at its angle in the hand |
 
 "Clipped" is the item's custom mesh, used while the outfit's clipping rules name
 its type:
@@ -75,22 +75,58 @@ fixed, so each one is a sprite of its own. The bake enumerates them from the slo
 tree, as `orientations.py` does for weapons; built-in armor inserts are never
 drawn.
 
-**Carried weapons** are left out of both views for now. From the front they
-barely show (a muzzle past the backpack, a pistol in a thigh holster), and
-drawing them would take weapon part sprites at about five more orientations
-(see below), a full weapon rebake. The rules, for when they are added: the
-primary and secondary hang on the back, on bones chosen
-by the backpack: with no backpack, or one that leans weapons against the body,
-the bones nearer the body. The pistol sits in the pants' holster and is only
-drawn on pants that have one. A knife is drawn only for the three templates that
-show it. Long weapons clip into large backpacks exactly as they do in game.
+**The gun in hand.** The full body holds one gun in its right hand: the
+primary, else the secondary, else the pistol. Nothing is slung on the back or
+holstered: from the front those barely show, and a holster's place varies with
+every pair of pants. The headshot never shows a gun.
 
-- **Full body:** a carried weapon is a weapon build at one of five fixed
-  rotations (primary and secondary on either bone, pistol). Each rotation is one
-  more orientation for the existing weapon part sprites, and the compositor
-  places parts as it does for icons.
-- **Headshot:** a weapon on the back can reach into the frame (a stock over the
-  shoulder). See open questions.
+Each gun type has a pose of our own (`data/poses.json`), laid out in
+`Kitbash! / Pose Editor` by moving the gun and elbow handles in the scene:
+
+| Pose | Gun classes | Reference gun |
+|---|---|---|
+| pistol | pistol | Glock 17 |
+| smg | smg | MP5 |
+| rifle | assault rifle, assault carbine, grenade launcher, special | M4A1 |
+| shotgun | shotgun | MP-133 |
+| machinegun | machine gun | PKM |
+| marksman | sniper rifle, marksman rifle | SV-98 |
+
+A pose places its reference gun: its right hand grip marker (`weapon_R_IK_marker`)
+at `grip`, the barrel along `barrel`, the top of the gun toward `up`. That fixes
+the right palm. The right arm reaches it with a two-bone solve, the elbow bending
+toward `elbow`, the forearm taking half the wrist's twist; the fingers close on the
+grip as the menu's armed pose (or its pistol pose, `hand: 1`) closes them. A pose
+can also place the left hand (`left`: its palm, turn and an elbow point); without
+one the left arm hangs as with empty hands. Every gun of the pose's classes is then
+held by that same palm, so the body depends only on the pose, while each gun sits
+by its own grip marker.
+
+- **Body:** `Kitbash! / Bake Character Poses` bakes the full body once per pose
+  with the arms posed, into `sprites/character/full-<pose>` and
+  `data/character-full-<pose>.manifest.json`. Only pieces that move with a posed
+  arm are baked there (skinned to an arm bone, or hung under one): every upper
+  body suit, and the armor, rigs and backpacks whose straps reach the arms (726
+  sprites, about 115 MB per pose). The compositor takes everything else from the
+  full body.
+- **Gun:** `Kitbash! / Measure Hand Grips` writes `data/hand-grips.json`, each
+  pose's palm in the full body's frame and each gun's grip marker in its model's
+  frame. A gun's model is turned by the palm's turn times the inverse of its
+  marker's. `scripts/orientations.py --hands` walks every part each gun can carry
+  from there, and `Kitbash! / Bake Hand Sprites` renders them at the full body's
+  density, rendered at twice its output like its pieces, into `sprites/hands`
+  (35,614 sprites, 178 MB as WebP). The 78 rifles share 22 grip angles; the count
+  comes from how many parts each family carries, not grip noise.
+
+**First person hands.** `Kitbash! / Bake Hands (all)` draws each top's hands as the
+game shows them in first person, on its empty hands rig, in two poses (`back` and
+`palms`, held up as when inspecting the hands): one finished picture per top and pose,
+1920 px wide, in `sprites/fp-hands/<id>_<pose>.png`, listed in
+`data/hands.manifest.json`; `python -m kitbash.character pack hands` turns them into
+WebP. They aren't composited: every picture shares one frame. A top the game has no
+hands model for (most bot and boss tops) is drawn from its own model instead, after the
+hands, marked `"from": "top"`. How the camera, lights and poses are set up is in
+`baker/Assets/Editor/KitbashHandsBake.cs`.
 
 Suits rigged to another skeleton (the infected's, which has no Spine1, Ribcage
 or Thigh2) bind each bone the player's skeleton lacks by path to its only bone of
@@ -106,14 +142,20 @@ Input, as a profile lists it:
  "equipment": [{"_id", "_tpl", "slotId", "parentId", "upd"}]}
 ```
 
-1. Walk the equipment: worn items, their parts, carried weapons.
-2. Apply the outfit rules above to pick every piece's variant, hinge states and
-   carry bones.
+1. Walk the equipment: worn items and their parts, and (full body) the gun in
+   hand with everything on it.
+2. Apply the outfit rules above to pick every piece's variant and hinge states.
+   With a gun, its pose's bake replaces the pieces the arms move.
 3. Look each piece up in the character manifest and composite it by depth
    (premultiplied colour, transmittance for glass), the same algorithm as
    `manifest.md`.
-4. Weapons on the full body go through the weapon compositor at their carry
-   rotation and land at their carry bone's fixed pixel position.
+4. The gun goes through the weapon compositor with the hands sprite set, its root
+   turned as in the hand, drawn at twice the output density and halved (colour
+   averaged, depth the nearest of each 2 x 2 block), then depth-tested with the
+   body as one more layer. Parts with no sprite at that angle are left off, as on
+   icons; a gun that cannot be drawn leaves the hands empty. A gun reaching past
+   the frame (a machine gun on the shoulder, a long rifle) is cut off at its edge:
+   the image keeps its size. About 0.1 s more per image.
 
 ## Size
 
@@ -190,10 +232,10 @@ editor's frames, so a render right after a pose change shows the previous pose),
 and keep texture streaming off so every piece samples full-detail textures.
 
 ## Open questions
-- **Carried weapons.** Whether they are worth the weapon rebake; the holstered
-  pistol alone would need one orientation and only pistols.
-- **Weapons in the headshot.** How often a carried weapon reaches the headshot
-  frame. If it is common, bake the weapon parts that reach the frame per carry
-  pose in the headshot camera. If it is rare, leave weapons out of headshots.
+- **Fingers on pistols.** The pistol grip's fingers sink slightly into some
+  frames; at full-body size it goes unnoticed, so it stays.
+- **Hands manifest size.** `data/sprites-hands.manifest.json` holds about 51 MB
+  once loaded (the icons' holds 19 MB). Its icon framing fields are never read for
+  guns in hand and could be dropped.
 - **Headshot pose.** Whether unarmed profiles need the empty-hands pose, or the
   armed pose is close enough.

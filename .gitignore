@@ -9,6 +9,9 @@
 !/data/ammo.json
 !/data/tables-version.txt
 !/data/items-base.json
+# The gun poses (laid out by hand) and their reference guns' builds.
+!/data/poses.json
+!/data/pose-references.json
 
 # Unity
 /baker/[Ll]ibrary/
