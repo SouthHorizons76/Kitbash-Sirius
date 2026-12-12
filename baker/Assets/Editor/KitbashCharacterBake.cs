@@ -100,6 +100,12 @@ public static class KitbashCharacterBake
     [MenuItem("Kitbash!/Bake Character Subset (both views)")]
     static void SubsetBoth() => RunSubset(Headshot, Full);
 
+    // The subset for the headshot alone (also from the command line, with a licence the Hub
+    // has signed in: Unity -batchmode -quit -projectPath baker -executeMethod
+    // KitbashCharacterBake.SubsetHeadshot)
+    [MenuItem("Kitbash!/Bake Character Subset (headshot)")]
+    public static void SubsetHeadshot() => RunSubset(Headshot);
+
     /// The full body: orthographic, from the front, the character turned as item
     /// icons are, under the item icon rig's lights (no shadows).
     static PlayerIcon.Layers CaptureFull(GameObject character)
@@ -182,7 +188,7 @@ public static class KitbashCharacterBake
         foreach (var n in gone)
         {
             pieces.Remove(n);
-            foreach (var ext in new[] { ".png", ".webp", ".depth.png", ".depth.webp" })
+            foreach (var ext in new[] { ".png", ".webp", ".depth.png", ".depth.webp", "_back.png", "_back.webp", "_back.depth.png", "_back.depth.webp" })
             {
                 var f = Path.Combine(outDir, n + ext);
                 if (File.Exists(f)) File.Delete(f);
@@ -354,9 +360,9 @@ public static class KitbashCharacterBake
             inst.SetActive(true);
             var tally = new int[3];
             foreach (var lodded in inst.GetComponentsInChildren<LoddedSkin>(true))
-                KitbashCharacter.BindLods(id, lodded._lods, ctx.Skeleton, tally, ctx.Log);
-            // Suits rigged to another skeleton (the zombies' skips a spine bone) are
-            // never worn by a player.
+                KitbashCharacter.BindLods(id, lodded._lods, ctx.Skeleton, tally, ctx.Log, byName: true);
+            // A suit rigged to a skeleton whose bones the player's lacks even by name
+            // can't be drawn on it.
             if (tally[2] > 0) { ctx.Log.Add($"{part} {ctx.Custom[id]["_name"]}: skipped, {tally[2]} bones missing"); return null; }
             foreach (var g in inst.GetComponentsInChildren<LODGroup>(true)) g.ForceLOD(0);
             var own = Drawn(inst);
@@ -631,18 +637,110 @@ public static class KitbashCharacterBake
     /// Renders the given renderers alone, crops and saves them. Returns the piece's
     /// name, or null when it leaves the frame. A pose key already seen returns the
     /// sprite saved for it.
+    ///
+    /// A piece with glass materials (a face shield, lenses) is captured twice more: the
+    /// glass alone, as the game draws it over nothing, is the piece's sprite (glass, drawn
+    /// last), and the rest of it alone (the helmet and its lining) is its back sprite,
+    /// <name>_back, drawn by depth like any piece. Captured together, the glass would hide
+    /// the face between it and the helmet's inside behind one depth per pixel.
     static string Shoot(Ctx ctx, List<Renderer> own, string name, string poseKey)
     {
         if (poseKey != null && ctx.ByPose.TryGetValue(poseKey, out var shared)) { ctx.Shared++; return shared; }
+        var v = ctx.View;
+        var half = Crop(v, CaptureOwn(ctx, own, null));
+        Half back = null;
+        if (half != null && own.Any(r => r.sharedMaterials.Any(IsGlass)))
+        {
+            var glass = Crop(v, CaptureOwn(ctx, own, m => !IsGlass(m)));
+            var rest = Crop(v, CaptureOwn(ctx, own, IsGlass));
+            if (glass != null && rest != null)
+            {
+                SolidToHalf(glass);
+                glass.Glass = true;
+                half = glass;
+                back = rest;
+            }
+        }
+        string result = null;
+        if (half == null) ctx.Empty++;
+        else
+        {
+            Save(v, name, half);
+            // x, y: the sprite's top-left in the output frame, image rows top-down.
+            var piece = new JObject { ["x"] = half.X, ["y"] = v.OutH - half.Row - half.H, ["w"] = half.W, ["h"] = half.H };
+            if (half.Glass) piece["glass"] = true;
+            if (back != null)
+            {
+                Save(v, name + "_back", back);
+                piece["back"] = new JObject { ["x"] = back.X, ["y"] = v.OutH - back.Row - back.H, ["w"] = back.W, ["h"] = back.H };
+            }
+            ctx.Pieces[name] = piece;
+            ctx.Captured++;
+            result = name;
+        }
+        if (poseKey != null) ctx.ByPose[poseKey] = result;
+        return result;
+    }
+
+    /// The game's see-through materials: lenses and visors (Transparent/DepthZwriteDithered)
+    /// and EFT/Glass.
+    static bool IsGlass(Material m) =>
+        m != null && m.shader != null && (m.shader.name.StartsWith("Transparent/") || m.shader.name == "EFT/Glass");
+
+    static Material _nothing;
+
+    /// Most glass captured alone shows the game's dither, half its pixels, so it halves to
+    /// half coverage, which is what the game's own bakes measured for every lens. Some
+    /// (aviator lenses) come out solid over nothing; those get the same half coverage.
+    static void SolidToHalf(Half h)
+    {
+        var count = new int[256];
+        foreach (var c in h.Col) count[c.a]++;
+        int top = 1;
+        for (int a = 2; a < 256; a++) if (count[a] > count[top]) top = a;
+        if (top < 250) return;
+        for (int i = 0; i < h.Col.Length; i++)
+        {
+            var c = h.Col[i];
+            // premultiplied: the colour is what the glass adds, only its coverage halves
+            h.Col[i] = new Color32(c.r, c.g, c.b, (byte)((c.a + 1) / 2));
+        }
+    }
+
+    /// The view's capture of the given renderers alone; hide: material slots swapped for
+    /// one that draws nothing for this capture (null: none).
+    static PlayerIcon.Layers CaptureOwn(Ctx ctx, List<Renderer> own, Func<Material, bool> hide)
+    {
         var all = ctx.Character.GetComponentsInChildren<Renderer>(true);
         var was = all.Select(r => r.enabled).ToArray();
         var keep = new HashSet<Renderer>(own);
+        var swapped = new List<(Renderer, Material[])>();
+        if (hide != null)
+        {
+            if (_nothing == null) _nothing = new Material(Shader.Find("Hidden/KitbashNothing"));
+            foreach (var r in own)
+            {
+                var mats = r.sharedMaterials;
+                if (!mats.Any(hide)) continue;
+                swapped.Add((r, mats));
+                r.sharedMaterials = mats.Select(m => hide(m) ? _nothing : m).ToArray();
+            }
+        }
         foreach (var r in all) r.enabled = keep.Contains(r);
-        PlayerIcon.Layers l;
-        try { l = ctx.View.Capture(ctx.Character); }
-        finally { for (int i = 0; i < all.Length; i++) all[i].enabled = was[i]; }
+        PlayerIcon.HidesSlots = swapped.Count > 0;
+        try { return ctx.View.Capture(ctx.Character); }
+        finally
+        {
+            PlayerIcon.HidesSlots = false;
+            for (int i = 0; i < all.Length; i++) all[i].enabled = was[i];
+            foreach (var (r, mats) in swapped) r.sharedMaterials = mats;
+        }
+    }
 
-        var v = ctx.View;
+    /// A capture cropped to what it covers and halved to the output frame, or null when
+    /// it covers nothing.
+    static Half Crop(View v, PlayerIcon.Layers l)
+    {
         int n = v.W;   // row stride
         var alpha = new byte[v.W * v.H];
         int x0 = v.W, x1 = -1, r0 = v.H, r1 = -1;
@@ -658,43 +756,35 @@ public static class KitbashCharacterBake
                 if (r < r0) r0 = r;
                 if (r > r1) r1 = r;
             }
-        string result = null;
-        if (x1 < 0) ctx.Empty++;
-        else
-        {
-            int w = x1 - x0 + 1, h = r1 - r0 + 1;
-            var col = new Color32[w * h];
-            var dep = new ushort[w * h];
-            for (int r = 0; r < h; r++)
-                for (int x = 0; x < w; x++)
-                {
-                    int i = (r0 + r) * n + x0 + x, o = r * w + x;
-                    var k = l.Black[i];
-                    col[o] = new Color32(k.r, k.g, k.b, alpha[i]);
-                    float z = l.Depth[i];
-                    dep[o] = z >= PlayerIcon.NoDepth * 0.5f || alpha[i] == 0 ? (ushort)0
-                        : (ushort)Mathf.Clamp(Mathf.RoundToInt((z - v.DepthOrigin) * v.DepthScale), 1, 65535);
-                }
-            FillDepth(col, dep, w, h);
-            var half = Halve(col, dep, x0, r0, w, h);
-            var t = new Texture2D(half.W, half.H, TextureFormat.RGBA32, false);
-            t.SetPixels32(half.Col);
-            t.Apply();
-            File.WriteAllBytes(Path.Combine(v.OutDir, name + ".png"), t.EncodeToPNG());
-            Object.DestroyImmediate(t);
-            File.WriteAllBytes(Path.Combine(v.OutDir, name + ".depth.png"), KitbashRig.EncodeDepth(half.Dep, half.W, half.H));
-            // x, y: the sprite's top-left in the output frame, image rows top-down.
-            var piece = new JObject { ["x"] = half.X, ["y"] = v.OutH - half.Row - half.H, ["w"] = half.W, ["h"] = half.H };
-            if (half.Glass) piece["glass"] = true;
-            ctx.Pieces[name] = piece;
-            ctx.Captured++;
-            result = name;
-        }
-        if (poseKey != null) ctx.ByPose[poseKey] = result;
-        return result;
+        if (x1 < 0) return null;
+        int w = x1 - x0 + 1, h = r1 - r0 + 1;
+        var col = new Color32[w * h];
+        var dep = new ushort[w * h];
+        for (int r = 0; r < h; r++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = (r0 + r) * n + x0 + x, o = r * w + x;
+                var k = l.Black[i];
+                col[o] = new Color32(k.r, k.g, k.b, alpha[i]);
+                float z = l.Depth[i];
+                dep[o] = z >= PlayerIcon.NoDepth * 0.5f || alpha[i] == 0 ? (ushort)0
+                    : (ushort)Mathf.Clamp(Mathf.RoundToInt((z - v.DepthOrigin) * v.DepthScale), 1, 65535);
+            }
+        FillDepth(col, dep, w, h);
+        return Halve(col, dep, x0, r0, w, h);
     }
 
-    struct Half
+    static void Save(View v, string name, Half half)
+    {
+        var t = new Texture2D(half.W, half.H, TextureFormat.RGBA32, false);
+        t.SetPixels32(half.Col);
+        t.Apply();
+        File.WriteAllBytes(Path.Combine(v.OutDir, name + ".png"), t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        File.WriteAllBytes(Path.Combine(v.OutDir, name + ".depth.png"), KitbashRig.EncodeDepth(half.Dep, half.W, half.H));
+    }
+
+    class Half
     {
         public Color32[] Col;
         public ushort[] Dep;

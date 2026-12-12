@@ -291,8 +291,20 @@ public static class KitbashCharacter
     /// are both in it), so a skin is a lower level only when its LOD group puts
     /// it below LOD 0; with no group, or one that would leave nothing drawn (the
     /// zombies' list their only mesh at LOD 1), everything after the first entry is.
-    internal static void BindLods(string owner, AbstractSkin[] lods, Skeleton skeleton, int[] tally, List<string> log)
+    /// byName: a path the skeleton lacks takes the skeleton's only bone of that name.
+    /// The infected's suits are rigged to a reduced skeleton (Root_Joint, no Spine1,
+    /// Ribcage or Thigh2) whose paths the player's never has, but every bone they name
+    /// is one of the player's.
+    internal static void BindLods(string owner, AbstractSkin[] lods, Skeleton skeleton, int[] tally, List<string> log,
+        bool byName = false)
     {
+        Transform Find(string path)
+        {
+            if (path == null) return null;
+            if (skeleton.Bones.TryGetValue(path, out var t)) return t;
+            if (!byName) return null;
+            return ByName(skeleton).TryGetValue(path.Substring(path.LastIndexOf('/') + 1), out t) ? t : null;
+        }
         lods = lods ?? new AbstractSkin[0];
         var group = lods.FirstOrDefault(l => l != null)?.GetComponentInParent<LODGroup>(true);
         var lower = new HashSet<Renderer>(group == null ? new Renderer[0]
@@ -311,12 +323,13 @@ public static class KitbashCharacter
             var bones = new Transform[skin._bonePaths?.Length ?? 0];
             for (int j = 0; j < bones.Length; j++)
             {
-                if (skeleton.Bones.TryGetValue(skin._bonePaths[j], out var t)) { bones[j] = t; tally[1]++; }
+                var t = Find(skin._bonePaths[j]);
+                if (t != null) { bones[j] = t; tally[1]++; }
                 else { tally[2]++; if (tally[2] <= 5) log.Add($"  {owner}: no bone {skin._bonePaths[j]}"); }
             }
             smr.bones = bones;
-            if (skin._rootBonePath != null && skeleton.Bones.TryGetValue(skin._rootBonePath, out var root))
-                smr.rootBone = root;
+            var root = Find(skin._rootBonePath);
+            if (root != null) smr.rootBone = root;
             smr.updateWhenOffscreen = true;
             // Skin on every render: in edit mode skinning otherwise follows the editor's
             // frames, and a render right after a new pose would show the last one.
@@ -564,6 +577,22 @@ public static class KitbashCharacter
             foreach (var g in hd._notHooded ?? new GameObject[0]) if (g != null) g.SetActive(!hooded);
             log.Add($"  hood: {(hooded ? "up" : "down")}");
         }
+    }
+
+    static Skeleton _byNameOf;
+    static Dictionary<string, Transform> _byName;
+
+    /// The skeleton's bones by their own names, each name held by one bone only.
+    static Dictionary<string, Transform> ByName(Skeleton skeleton)
+    {
+        if (_byNameOf == skeleton && _byName != null) return _byName;
+        var seen = new Dictionary<string, Transform>();
+        var twice = new HashSet<string>();
+        foreach (var t in skeleton.Bones.Values.Where(b => b != null).Distinct())
+            if (seen.ContainsKey(t.name)) twice.Add(t.name); else seen[t.name] = t;
+        foreach (var n in twice) seen.Remove(n);
+        _byNameOf = skeleton;
+        return _byName = seen;
     }
 
     internal static Skin Inner(AbstractSkin s)

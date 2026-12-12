@@ -28,6 +28,14 @@ REPO = Path(__file__).resolve().parent.parent
 # Clipping types (bit flags): what a worn item's clipped mesh is for.
 FACE_COVER, VISOR, HAT, HEADPHONES, HELMET = 1, 2, 4, 8, 16
 WORN = ("ArmorVest", "TacticalVest", "Backpack", "Headwear", "Earpiece", "Eyewear", "FaceCover", "ArmBand")
+# Heads the game draws nothing for (Wild_Head_nonMesh): the bots whose upper body carries the
+# face (Shturman's, Tagilla's) wear it. The bake still finds a mesh in it, a knit balaclava
+# head the game keeps hidden, so it never goes in the outfit.
+EMPTY_HEADS = frozenset({"5d5f8ba486f77431254e7fd2"})
+# Bump when the same pieces come out stacked differently (pieces() or render()), so users that
+# keep pictures by what they show draw them anew. 2: the empty head left out, heads before
+# the other glass. 3: the infected pieces, drawn missing before.
+COMPOSITE_VERSION = 3
 
 
 MANIFESTS = {"headshot": "character.manifest.json", "full": "character-full.manifest.json"}
@@ -79,7 +87,7 @@ class CharacterCompositor:
             rules |= body.get("clipping", 0)
 
         out = []
-        if head:
+        if head and customization.get("head") not in EMPTY_HEADS:
             v = head["variants"]
             out.append(v.get("faceCover") if full_mask and v.get("faceCover") else v.get("base"))
         feet = self.m.get("feet", {}).get(customization.get("feet"))
@@ -132,8 +140,14 @@ class CharacterCompositor:
 
     # --------------------------------------------------------- compositing ----
 
-    def _load(self, name: str):
+    def _load(self, name: str, back: bool = False):
+        """(piece, colour, depth) of a sprite. back: a glass piece's back sprite, the piece
+        without its glass (a face shield's helmet and lining), an opaque piece with its own
+        rect (the piece's "back")."""
         p = self.m["pieces"][name]
+        if back:
+            p = dict(p["back"])
+            name += "_back"
         im = Image.open(self.dir / f"{name}.webp").convert("RGBA")
         im.load()
         r, g, _ = Image.open(self.dir / f"{name}.depth.webp").convert("RGB").split()
@@ -146,7 +160,15 @@ class CharacterCompositor:
     def compose(self, customization: dict, equipment: list[dict]) -> Image.Image:
         """The image, premultiplied."""
         n = self.size
-        layers = [self._load(p) for p in self.pieces(customization, equipment)]
+        names = self.pieces(customization, equipment)
+        layers = [self._load(p) for p in names]
+        # a glass piece with something of its own behind the glass draws that apart, so a face
+        # can come between them
+        layers += [self._load(p, back=True) for p, L in zip(names, list(layers)) if L[0].get("back")]
+        # A head with glass in it (the eyes) still goes before the other glass: a nose nearer
+        # than a lens would otherwise draw it last, under a lens already over whatever lies
+        # behind the head (a bandana's tail), so the face would never show through
+        heads = {id(L[0]) for name, L in zip(names, layers) if name.startswith("head_")}
         if not layers:
             raise KitbashError("nothing to draw")
         canvas = Image.new("RGBA", n, (0, 0, 0, 0))
@@ -155,7 +177,11 @@ class CharacterCompositor:
         # Back to front by nearest depth: occlusion is the per-pixel test, this only
         # orders blending at edges. Glass goes last: the depth buffer holds one depth
         # per pixel, so a lens drawn early would hide a face drawn behind it later.
-        for p, im, z in sorted(layers, key=lambda L: (L[0].get("glass", False), -L[2].getextrema()[0])):
+        def order(L):
+            glass = L[0].get("glass", False)
+            return (glass, glass and id(L[0]) not in heads, -L[2].getextrema()[0])
+
+        for p, im, z in sorted(layers, key=order):
             box = (p["x"], p["y"], p["x"] + p["w"], p["y"] + p["h"])
             t = ImageChops.invert(im.getchannel("A"))
             colour, depth, trans = _depth_test(canvas.crop(box), im, zbuf.crop(box), z, tbuf.crop(box), t)

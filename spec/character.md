@@ -92,8 +92,10 @@ show it. Long weapons clip into large backpacks exactly as they do in game.
 - **Headshot:** a weapon on the back can reach into the frame (a stock over the
   shoulder). See open questions.
 
-Heads and suits rigged to another skeleton (the zombies', which skip a spine
-bone) are skipped: only AI wears them.
+Suits rigged to another skeleton (the infected's, which has no Spine1, Ribcage
+or Thigh2) bind each bone the player's skeleton lacks by path to its only bone of
+the same name. A suit naming a bone the player's skeleton lacks even by name is
+skipped.
 
 ## Runtime
 
@@ -153,7 +155,23 @@ is flagged `glass` (103 pieces: eyewear, visors, NVG lenses) and drawn after
 everything else. The full body renders forward, where glass blends instead of
 dithering; there a piece with over a quarter of its pixels partly covered is
 glass (117 pieces). Thin opaque pieces can pass that test too, and drawing them
-last does no harm. Composite time is about 0.2 s per headshot.
+last does no harm. A head can pass as glass too (the eyes); among the glass, heads
+go first, since a nose nearer than a lens would otherwise put the face after the
+lens, under whatever behind the head the lens already covers (a bandana's tail).
+Glass with something of its own behind it (a face shield over its helmet's lining)
+would be one layer at the glass's depth, covering a face between them. So the bake
+captures a piece with glass materials (`Transparent/*`, `EFT/Glass`) twice more: the
+glass alone, as the game draws it over nothing, is the piece's sprite (`glass`), and
+the piece with its glass hidden (`Hidden/KitbashNothing` swapped onto those slots) is
+`<piece>_back`, its rect in the piece's `back`, which the compositor draws as an
+opaque piece of its own. Its depth is drawn with the depth material put on each
+slot by hand (`PlayerIcon.HidesSlots`), since shader replacement would draw the hidden
+glass too. Most glass alone shows the game's dither and halves to half coverage; glass
+that comes out solid over nothing (aviator lenses) is set to half coverage too.
+Bodies that carry the face (Shturman's, Tagilla's) are worn with the empty head
+`Wild_Head_nonMesh`. The game draws nothing for it, but the bake finds a knit
+balaclava head in it, so `pieces()` never puts it in an outfit (`EMPTY_HEADS` in
+`kitbash/character.py`). Composite time is about 0.2 s per headshot.
 
 ## Shadows between pieces
 

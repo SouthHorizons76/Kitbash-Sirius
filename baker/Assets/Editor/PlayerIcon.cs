@@ -17,6 +17,8 @@
 // darker than these lights give under Unity's. LightScale scales every light to match.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
@@ -195,6 +197,27 @@ public static class PlayerIcon
         }
     }
 
+    /// Set while some material slots wear Hidden/KitbashNothing (the character bake leaving a
+    /// face shield out): shader replacement would draw them anyway, so the depth is drawn
+    /// with the depth material put on every other slot by hand.
+    internal static bool HidesSlots;
+
+    static Material _depthMat;
+
+    static void RenderDepthBySlot(Camera cam, Shader depth)
+    {
+        if (_depthMat == null) _depthMat = new Material(depth);
+        var swapped = new List<(Renderer, Material[])>();
+        foreach (var r in Object.FindObjectsByType<Renderer>())
+        {
+            var mats = r.sharedMaterials;
+            swapped.Add((r, mats));
+            r.sharedMaterials = mats.Select(m => m != null && m.shader != null && m.shader.name == "Hidden/KitbashNothing" ? m : _depthMat).ToArray();
+        }
+        try { cam.Render(); }
+        finally { foreach (var (r, mats) in swapped) r.sharedMaterials = mats; }
+    }
+
     /// The camera sits at the origin looking down +z, so world z is view depth.
     internal static float[] RenderDepth(Camera cam, int w, int h)
     {
@@ -210,7 +233,8 @@ public static class PlayerIcon
         cam.clearFlags = CameraClearFlags.Nothing;
         cam.targetTexture = rt;
         cam.aspect = (float)w / h;
-        cam.RenderWithShader(shader, "");
+        if (HidesSlots) RenderDepthBySlot(cam, shader);
+        else cam.RenderWithShader(shader, "");
         cam.targetTexture = null;
         cam.clearFlags = flags;
         cam.renderingPath = path;
