@@ -166,7 +166,7 @@ python scripts/extract_data.py      # 重写物品表和 data/tables-version.txt
 
 然后按上文烘焙新增内容。下次运行 `update_items.py` 时会从你的 `data/items.json` 继续。它也会一并更新外观模板。如果你的 `data/items.json` 写于角色烘焙加入之前，只要它与随仓库提供的底本处于同一个 Atlas 变更集，下次运行时就会从底本补上缺少的字段；否则它会提示你从随仓库提供的底本重新开始。
 
-Atlas 会在版本更新数小时后向公众开放每个变更集。`update_items.py` 会在第一个尚未开放的变更集处停下，并告诉你它何时开放。如果你有 Atlas 密钥，可以用 `--key` 传入（或设置 `ATLAS_KEY`），即可立即读取这些变更集。
+Atlas 一发现变更集就会向公众开放，因此版本更新后 `update_items.py` 即可读取。若某个变更集暂未开放，脚本会在它处停下，并告诉你它何时开放；使用 Atlas 密钥（`--key` 或设置 `ATLAS_KEY`）即可立即读取。
 
 重新生成的物品表会替换你本地副本中随仓库提供的版本，`extract_data.py` 也会把你的客户端版本写入 README 的标题，因此在下次 `git pull` 之前请先运行 `git restore data README.md README_ZH.md`。
 

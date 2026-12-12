@@ -12,9 +12,9 @@ The base holds the item templates ("items") and the customization templates
 data/items.json when it exists (your last update), else the shipped
 data/items-base.json. Both keep only the fields Kitbash! reads (see trim()).
 
-Atlas opens a set to the public some hours after it appears. Sets still locked are
-listed with the time they open; rerun after that, or pass an Atlas key (--key, or the
-ATLAS_KEY environment variable) to read them now.
+Atlas opens a set to the public as soon as it finds it. Should one ever be held back,
+it's listed with the time it opens; rerun after that, or pass an Atlas key (--key, or the
+ATLAS_KEY environment variable) to read it now.
 """
 
 import argparse

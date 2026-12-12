@@ -243,9 +243,9 @@ Then bake what's new, as above. The next `update_items.py` run continues from yo
 the fields it lacks from the shipped base, as long as both are at the same Atlas set.
 Otherwise it asks you to start again from the shipped base.
 
-Atlas opens each change set to the public a few hours after the patch. `update_items.py`
-stops at the first set that isn't open yet and says when it opens. If you have an Atlas
-key, pass it with `--key` (or set `ATLAS_KEY`) to read those sets right away.
+Atlas opens each change set to the public as soon as it finds it, so a set is there for
+`update_items.py` right after the patch. Should a set ever be held back, the script stops
+at it and says when it opens; an Atlas key (`--key`, or `ATLAS_KEY`) reads it right away.
 
 Your rebuilt tables replace the shipped ones in your copy, and `extract_data.py`
 stamps your client's version into the README headings, so run
