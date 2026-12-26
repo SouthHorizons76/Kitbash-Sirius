@@ -256,7 +256,7 @@ public static class KitbashCharacterBake
         foreach (var part in new[] { "heads", "bodies", "feet", "items" })
             if (manifest[part] is JToken t)
                 foreach (var v in t.SelectTokens("..*").OfType<JValue>())
-                    if (v.Type == JTokenType.String && pieces.ContainsKey((string)v)) used.Add((string)v);
+                    if ((string)v is string n && pieces.ContainsKey(n)) used.Add(n);   // a piece that drew nothing has no name
         var gone = pieces.Properties().Select(p => p.Name).Where(n => !used.Contains(n)).ToList();
         foreach (var n in gone)
         {

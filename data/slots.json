@@ -16155,21 +16155,21 @@
   "slots": [
    {
     "accepts": [
-     "6ae1dd0ba8a4d06de40ac105",
-     "6ae1e9c95a224983790a4a0f",
-     "6afc547a38c46ea1a80eb027"
-    ],
-    "id": "mod_equipment_000",
-    "required": false
-   },
-   {
-    "accepts": [
      "6ae1dc32a8a4d06de40ac0f8",
      "6ae1dc8abb677bf1cb064003",
      "6b083f5ce57ee2c15b027fc8",
      "6b083f7b132e3333ac09f3db"
     ],
     "id": "mod_equipment_001",
+    "required": false
+   },
+   {
+    "accepts": [
+     "6ae1dd0ba8a4d06de40ac105",
+     "6ae1e9c95a224983790a4a0f",
+     "6afc547a38c46ea1a80eb027"
+    ],
+    "id": "mod_equipment_000",
     "required": false
    }
   ]
